@@ -45,6 +45,9 @@ photographers use); "obvious and easy" made the top design principle.
   hearts with limit, viewer keyboard/arrows, comments, web download allowed / original refused,
   send picks, ZIP of picks, picks page; Monograph and Darkroom themes; mobile (375 px) admin and
   client gallery; dark-mode admin.
+- GitHub Actions CI (Ubuntu, Node 24, PostgreSQL 17 service): format, lint, typecheck, 45 tests,
+  migrations applied twice on a clean PostgreSQL server plus `db:check`, production build and the
+  Playwright suite — all green on the first run (2026-11-28).
 - Demo seed: 27 generated photos processed in ~40 s (~1.5 s/photo) on an Apple Silicon laptop.
 
 **Unverified (no environment available here)**
@@ -53,7 +56,6 @@ photographers use); "obvious and easy" made the top design principle.
 - A real S3-compatible bucket (R2/B2/S3), including CORS — only the local driver was exercised.
 - Stripe Checkout session creation against Stripe's API (webhook path is tested; checkout isn't).
 - SMTP delivery. Vercel deployment and tick-mode throughput.
-- Migrations on a server PostgreSQL (CI job is written but hasn't run; tests use PGlite).
 - Large originals (24–45 MP, 100 MB) and galleries of thousands of photos.
 - Safari/Firefox, real touch devices, and a manual screen-reader pass.
 - The Plain theme was not visually reviewed.
