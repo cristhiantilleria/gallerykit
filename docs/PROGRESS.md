@@ -17,7 +17,8 @@ Newest first. Each entry: date, phase, what changed, verification, open items.
 - Themes: Plain reviewed and fixed (centred section index/titles; section numbers only in
   Monograph, where they no longer run into titles).
 - CI: a Docker job validates `docker-compose.yml`, builds the image, and boots web + worker
-  against PostgreSQL 17 (health check, setup page, worker start-up).
+  against PostgreSQL 17 (health check, setup page, worker start-up). First green run on
+  2026-11-28: the Dockerfile is verified.
 - Tests: 51 unit/integration tests (comments, owner-only actions, module enforcement) and the
   e2e suite checks that `/admin/orders` is a 404 while selling is off.
 
@@ -71,7 +72,8 @@ photographers use); "obvious and easy" made the top design principle.
 
 **Unverified (no environment available here)**
 
-- Docker image build and Docker Compose deployment (Docker isn't installed on this machine).
+- The full Docker Compose stack with Caddy and real HTTPS on a server (the image itself is now
+  built and booted in CI; see the hardening round 1 entry).
 - A real S3-compatible bucket (R2/B2/S3), including CORS — only the local driver was exercised.
 - Stripe Checkout session creation against Stripe's API (webhook path is tested; checkout isn't).
 - SMTP delivery. Vercel deployment and tick-mode throughput.
