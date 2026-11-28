@@ -135,4 +135,7 @@ test("photographer sees the client's picks", async ({ page }) => {
   await page.getByRole("link", { name: "Clients" }).click();
   await expect(page.getByRole("cell", { name: /Anna Smith/ })).toBeVisible();
   await expect(page.getByText("Sent picks")).toBeVisible();
+  // Selling is off: no Orders link, and the page itself is a 404 (module enforcement, ADR-0014).
+  await expect(page.getByRole("link", { name: "Orders" })).toHaveCount(0);
+  expect((await page.goto("/admin/orders"))?.status()).toBe(404);
 });
