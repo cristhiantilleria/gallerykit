@@ -1,0 +1,188 @@
+/*
+ * GalleryKit design tokens (DESIGN.md § Token architecture).
+ * Tier 1 reference values → tier 2 semantic tokens. Themes and brand settings override tier 2.
+ */
+
+:root {
+  /* Reference ------------------------------------------------------------------------------ */
+  --ref-gray-0: #ffffff;
+  --ref-gray-25: #fafaf8;
+  --ref-gray-50: #f4f4f1;
+  --ref-gray-100: #e9e8e4;
+  --ref-gray-200: #d6d5cf;
+  --ref-gray-300: #b9b7af;
+  --ref-gray-500: #77756d;
+  --ref-gray-600: #5d5b55;
+  --ref-gray-700: #45443f;
+  --ref-gray-800: #2c2b28;
+  --ref-gray-900: #1a1a18;
+  --ref-gray-950: #0e0e0d;
+  --ref-red-600: #b42318;
+  --ref-red-50: #fdecea;
+  --ref-green-700: #1f6b3a;
+  --ref-green-50: #e8f4ec;
+  --ref-amber-700: #8a5300;
+  --ref-amber-50: #fdf3e1;
+  --ref-blue-600: #1f5fbf;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Semantic: color ----------------------------------------------------------------------- */
+  --color-surface: var(--ref-gray-0);
+  --color-surface-sunken: var(--ref-gray-25);
+  --color-surface-raised: var(--ref-gray-0);
+  --color-text: var(--ref-gray-900);
+  --color-text-muted: var(--ref-gray-600);
+  --color-border: var(--ref-gray-100);
+  --color-border-strong: var(--ref-gray-200);
+  --color-accent: var(--ref-gray-900);
+  --color-on-accent: var(--ref-gray-0);
+  --color-link: var(--ref-blue-600);
+  --color-focus: var(--ref-blue-600);
+  --color-danger: var(--ref-red-600);
+  --color-danger-bg: var(--ref-red-50);
+  --color-success: var(--ref-green-700);
+  --color-success-bg: var(--ref-green-50);
+  --color-warning: var(--ref-amber-700);
+  --color-warning-bg: var(--ref-amber-50);
+  --color-photo-matte: var(--ref-gray-50);
+  --color-scrim: rgb(14 14 13 / 0.6);
+
+  /* Semantic: type ------------------------------------------------------------------------ */
+  --font-display: var(--font-serif);
+  --font-text: var(--font-sans);
+  --font-label: var(--font-sans);
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.4rem + 4.5vw, 5.5rem);
+  --leading-tight: 1.1;
+  --leading-normal: 1.5;
+  --tracking-label: 0.08em;
+
+  /* Semantic: space & layout ---------------------------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+  --space-12: 6rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --photo-gap: 0.5rem;
+  --measure: 38rem;
+  --content-max: 90rem;
+
+  /* Semantic: border, elevation, motion ------------------------------------------------------- */
+  --border-hairline: 1px solid var(--color-border);
+  --radius-ui: 4px;
+  --radius-photo: 0;
+  --elevation-overlay: 0 12px 32px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.08);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Composite tokens must resolve where a theme sets colors, not at :root, so they're re-declared
+ * on every themed scope.
+ */
+:root,
+.adm,
+.pub {
+  --border-hairline: 1px solid var(--color-border);
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+}
+
+/* Base --------------------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-ui);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.skip-link:focus {
+  top: var(--space-4);
+}

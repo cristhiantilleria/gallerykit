@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+.data/
+*.tsbuildinfo
+next-env.d.ts
+.next-e2e/
+.next-e2e/
