@@ -49,7 +49,6 @@ export async function viewGallery(actor: Actor, slug: string) {
         placeholder: t.photos.placeholder,
         altText: t.photos.altText,
         caption: t.photos.caption,
-        filename: t.photos.originalFilename,
       })
       .from(t.photos)
       .where(
@@ -112,14 +111,14 @@ export async function viewGallery(actor: Actor, slug: string) {
       coverPhotoId: gallery.coverPhotoId,
     },
     sections,
+    // Kept minimal: galleries can hold thousands of photos. The client derives fallback alt text.
     photos: photos
       .filter((p) => p.width && p.height)
-      .map((p, i) => ({
+      .map((p) => ({
         id: p.id,
         sectionId: p.sectionId,
-        alt: p.altText || `${gallery.title}, photo ${i + 1} of ${total}`,
+        alt: p.altText,
         caption: p.caption,
-        filename: p.filename,
         width: p.width!,
         height: p.height!,
         image: images.get(p.id) ?? null,

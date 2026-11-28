@@ -14,6 +14,7 @@ import {
 } from "react";
 import {
   deleteGalleryAction,
+  editorThumbsAction,
   movePhotoAction,
   photosAction,
   restrictPhotosAction,
@@ -38,7 +39,10 @@ export type EditorPhoto = {
   altText: string | null;
   caption: string | null;
   error: string | null;
-  image: { thumb: string; src: string; srcSet: string; width: number; height: number } | null;
+  width: number | null;
+  height: number | null;
+  /** Signed thumbnail; null until requested (large galleries) or while processing. */
+  thumb: string | null;
 };
 
 export type EditorGallery = {
@@ -67,6 +71,7 @@ type Props = {
   demo: boolean;
 };
 
+const GRID_PAGE = 240;
 const ACCEPT = ".jpg,.jpeg,.png,.tif,.tiff,.webp,image/jpeg,image/png,image/tiff,image/webp";
 
 function shareSummary(g: EditorGallery, s: SharingData) {
@@ -125,6 +130,36 @@ export function GalleryEditor({
     () => (section === "all" ? photos : photos.filter((p) => p.sectionId === section)),
     [photos, section],
   );
+  // Large galleries: render the grid in pages and sign thumbnails just before they scroll in.
+  const [rendered, setRendered] = useState(GRID_PAGE);
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const requested = useRef(new Set<string>());
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setRendered((n) => n + GRID_PAGE);
+      },
+      { rootMargin: "800px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible.length]);
+  useEffect(() => {
+    const missing = visible
+      .slice(0, rendered + GRID_PAGE)
+      .filter((p) => p.status === "ready" && !p.thumb && !requested.current.has(p.id))
+      .map((p) => p.id);
+    if (!missing.length) return;
+    for (const id of missing) requested.current.add(id);
+    void editorThumbsAction(gallery.id, missing.slice(0, 400)).then((r) => {
+      if (r.ok) setThumbs((prev) => ({ ...prev, ...r.data }));
+    });
+  }, [visible, rendered, gallery.id]);
+  const thumbOf = (p: EditorPhoto) => p.thumb ?? thumbs[p.id] ?? null;
+
   const failed = photos.filter((p) => p.status === "failed" || p.status === "rejected");
   const selectedIds = [...selected].filter((id) => photos.some((p) => p.id === id));
   const single = selectedIds.length === 1 ? photos.find((p) => p.id === selectedIds[0]) : undefined;
@@ -364,7 +399,7 @@ export function GalleryEditor({
               aria-label="Photos. Use arrow keys to move, Space to select, Alt+arrow to reorder."
               onKeyDown={onGridKey}
             >
-              {visible.map((p, i) => (
+              {visible.slice(0, rendered).map((p, i) => (
                 <div
                   key={p.id}
                   role="option"
@@ -398,9 +433,9 @@ export function GalleryEditor({
                     setDropBefore(null);
                   }}
                 >
-                  {p.image ? (
-                    <img src={p.image.thumb} alt="" loading="lazy" draggable={false} />
-                  ) : (
+                  {thumbOf(p) ? (
+                    <img src={thumbOf(p)!} alt="" loading="lazy" draggable={false} />
+                  ) : p.status === "ready" ? null : (
                     <span
                       className="pg-state"
                       data-tone={
@@ -424,6 +459,7 @@ export function GalleryEditor({
               ))}
             </div>
           )}
+          <div ref={sentinel} aria-hidden="true" style={{ height: 1 }} />
 
           {selectedIds.length > 0 && (
             <div className="bulkbar" role="toolbar" aria-label="Selected photos">
@@ -557,6 +593,7 @@ export function GalleryEditor({
               key={single.id}
               galleryId={gallery.id}
               photo={single}
+              thumb={thumbOf(single)}
               onMove={(d) => move(single.id, d)}
             />
           ) : (
@@ -671,27 +708,25 @@ function SectionBar({
 function PhotoInspector({
   galleryId,
   photo,
+  thumb,
   onMove,
 }: {
   galleryId: string;
   photo: EditorPhoto;
+  thumb: string | null;
   onMove: (delta: number) => void;
 }) {
   return (
     <section className="panel stack">
-      {photo.image && (
-        <img
-          src={photo.image.thumb}
-          alt=""
-          style={{ width: "100%", background: "var(--color-photo-matte)" }}
-        />
+      {thumb && (
+        <img src={thumb} alt="" style={{ width: "100%", background: "var(--color-photo-matte)" }} />
       )}
       <div>
         <h2 style={{ wordBreak: "break-all" }}>{photo.filename}</h2>
         <p className="muted" style={{ margin: 0 }}>
           {photo.status === "ready"
-            ? photo.image
-              ? `${photo.image.width} × ${photo.image.height}`
+            ? photo.width && photo.height
+              ? `${photo.width} × ${photo.height}`
               : "Ready"
             : photo.status === "failed" || photo.status === "rejected"
               ? (photo.error ?? "Couldn't be processed")

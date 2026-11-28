@@ -132,7 +132,7 @@ export default async function GalleryPage({ params }: Params) {
               src={cover.image.src}
               srcSet={cover.image.srcSet}
               sizes="(min-width: 900px) 60vw, 100vw"
-              alt={cover.alt}
+              alt={cover.alt ?? `${view.gallery.title}, cover photo`}
               fetchPriority="high"
             />
           </div>

@@ -112,6 +112,10 @@ export async function photosAction(
   });
 }
 
+export async function editorThumbsAction(galleryId: string, ids: string[]) {
+  return runAction(async () => galleries.editorThumbs(await admin(), galleryId, ids));
+}
+
 export async function movePhotoAction(
   galleryId: string,
   photoId: string,

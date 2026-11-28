@@ -96,7 +96,11 @@ export async function getGalleryForEditor(actor: Actor, id: string) {
         .from(t.photoRestrictions)
         .where(inArray(t.photoRestrictions.photoId, restricted))
     : [];
-  const images = await previewUrls(photos.filter((p) => p.status === "ready"));
+  // Thumbnails are signed for the first screens only; the editor requests more while scrolling,
+  // so a gallery with thousands of photos still loads quickly (see editorThumbs).
+  const images = await previewUrls(
+    photos.filter((p) => p.status === "ready").slice(0, EDITOR_INITIAL_THUMBS),
+  );
   return {
     gallery,
     sections,
@@ -111,9 +115,41 @@ export async function getGalleryForEditor(actor: Actor, id: string) {
       altText: p.altText,
       caption: p.caption,
       error: p.processingError,
-      image: images.get(p.id) ?? null,
+      width: p.width,
+      height: p.height,
+      thumb: images.get(p.id)?.thumb ?? null,
     })),
   };
+}
+
+const EDITOR_INITIAL_THUMBS = 200;
+
+/** Signed thumbnail URLs for more photos in the editor (admin only). */
+export async function editorThumbs(
+  actor: Actor,
+  galleryId: string,
+  ids: string[],
+): Promise<Record<string, string>> {
+  requireAdmin(actor);
+  const valid = parse(z.array(z.uuid()).max(400), ids);
+  if (!valid.length) return {};
+  const rows = await db()
+    .select({
+      id: t.photos.id,
+      width: t.photos.width,
+      height: t.photos.height,
+      placeholder: t.photos.placeholder,
+    })
+    .from(t.photos)
+    .where(
+      and(
+        eq(t.photos.galleryId, galleryId),
+        inArray(t.photos.id, valid),
+        eq(t.photos.status, "ready"),
+      ),
+    );
+  const urls = await previewUrls(rows);
+  return Object.fromEntries([...urls].map(([id, img]) => [id, img.thumb]));
 }
 
 /* Mutations ------------------------------------------------------------------------------- */

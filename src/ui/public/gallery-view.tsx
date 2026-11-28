@@ -30,7 +30,7 @@ type Img = {
   height: number;
   placeholder: string | null;
 };
-type Photo = View["photos"][number];
+type Photo = Omit<View["photos"][number], "alt"> & { alt: string };
 
 const PAGE = 120;
 const SIZES = "(min-width: 1200px) 33vw, (min-width: 700px) 50vw, 100vw";
@@ -51,6 +51,14 @@ function Heart({ filled }: { filled: boolean }) {
 
 export function GalleryView({ view, layout }: { view: View; layout: string }) {
   const { gallery, proofing } = view;
+  const allPhotos = useMemo<Photo[]>(
+    () =>
+      view.photos.map((p, i) => ({
+        ...p,
+        alt: p.alt || `${gallery.title}, photo ${i + 1} of ${view.photos.length}`,
+      })),
+    [view.photos, gallery.title],
+  );
   const [images, setImages] = useState<Record<string, Img>>(() =>
     Object.fromEntries(view.photos.filter((p) => p.image).map((p) => [p.id, p.image!])),
   );
@@ -67,8 +75,8 @@ export function GalleryView({ view, layout }: { view: View; layout: string }) {
   const canFavorite =
     Boolean(proofing?.canFavorite) && status !== "submitted" && status !== "closed";
   const list = useMemo(
-    () => (onlyFavorites ? view.photos.filter((p) => favorites.has(p.id)) : view.photos),
-    [onlyFavorites, view.photos, favorites],
+    () => (onlyFavorites ? allPhotos.filter((p) => favorites.has(p.id)) : allPhotos),
+    [onlyFavorites, allPhotos, favorites],
   );
 
   /** Fetch signed URLs for photos about to be shown (keeps the first page light). */
