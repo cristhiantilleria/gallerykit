@@ -222,6 +222,9 @@
   display: grid;
   gap: var(--space-4);
 }
+.form > .btn {
+  justify-self: start;
+}
 .field {
   display: grid;
   gap: var(--space-1);

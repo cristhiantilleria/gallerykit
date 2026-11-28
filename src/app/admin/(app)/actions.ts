@@ -21,6 +21,7 @@ import {
 import { reopenProofingSession } from "@/server/services/sharing";
 import { retryPhoto } from "@/server/services/galleries";
 import { env } from "@/server/env";
+import { replyToClient } from "@/server/services/viewing";
 import { runAction } from "@/web/action";
 import { currentAdmin } from "@/web/actor";
 import { adminCookieName, setCookie } from "@/web/cookies";
@@ -239,6 +240,19 @@ export async function shareOpAction(
     }
     revalidatePath(`/admin/galleries/${galleryId}`);
     return { url };
+  });
+}
+
+export async function replyAction(
+  galleryId: string,
+  clientId: string,
+  photoId: string,
+  _: unknown,
+  form: FormData,
+) {
+  return runAction(async () => {
+    await replyToClient(await admin(), galleryId, clientId, photoId, str(form, "body") ?? "");
+    revalidatePath(`/admin/galleries/${galleryId}/clients/${clientId}`);
   });
 }
 

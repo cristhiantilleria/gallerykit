@@ -381,7 +381,25 @@ export async function clientSelections(actor: Actor, galleryId: string, proofing
     .from(t.comments)
     .where(and(eq(t.comments.proofingSessionId, proofingSessionId), isNull(t.comments.deletedAt)))
     .orderBy(asc(t.comments.createdAt));
-  const images = await previewUrls(picked);
+  // Conversations cover every photo the client commented on, picked or not.
+  const commentedIds = [...new Set(commentRows.map((c) => c.photoId))];
+  const commented = commentedIds.length
+    ? await db()
+        .select({
+          id: t.photos.id,
+          filename: t.photos.originalFilename,
+          width: t.photos.width,
+          height: t.photos.height,
+          placeholder: t.photos.placeholder,
+        })
+        .from(t.photos)
+        .where(and(inArray(t.photos.id, commentedIds), isNull(t.photos.deletedAt)))
+        .orderBy(asc(t.photos.position))
+    : [];
+  const images = await previewUrls([
+    ...picked,
+    ...commented.filter((c) => !picked.some((p) => p.id === c.id)),
+  ]);
   return {
     session: {
       id: session.id,
@@ -396,9 +414,53 @@ export async function clientSelections(actor: Actor, galleryId: string, proofing
       thumb: images.get(p.id)?.thumb ?? null,
       comments: commentRows.filter((c) => c.photoId === p.id),
     })),
+    conversations: commented.map((p) => ({
+      photoId: p.id,
+      filename: p.filename,
+      thumb: images.get(p.id)?.thumb ?? null,
+      picked: picked.some((x) => x.id === p.id),
+      comments: commentRows.filter((c) => c.photoId === p.id),
+    })),
     /** Filenames without extensions, comma-separated: paste into Lightroom's filter to find the picks. */
     lightroomFilter: picked.map((p) => p.filename.replace(/\.[^.]+$/, "")).join(", "),
   };
+}
+
+/** The photographer answers a client's comment thread on one photo. */
+export async function replyToClient(
+  actor: Actor,
+  galleryId: string,
+  proofingSessionId: string,
+  photoId: string,
+  body: string,
+) {
+  requireAdmin(actor);
+  const text = parse(z.string().trim().min(1, "Write a reply first.").max(2000), body);
+  const [session] = await db()
+    .select({ id: t.proofingSessions.id })
+    .from(t.proofingSessions)
+    .where(
+      and(
+        eq(t.proofingSessions.id, proofingSessionId),
+        eq(t.proofingSessions.galleryId, galleryId),
+      ),
+    );
+  const [photo] = await db()
+    .select({ id: t.photos.id })
+    .from(t.photos)
+    .where(and(eq(t.photos.id, photoId), eq(t.photos.galleryId, galleryId)));
+  if (!session || !photo) throw notFound("That conversation");
+  const id = uuidv7();
+  await db().insert(t.comments).values({
+    id,
+    proofingSessionId,
+    photoId,
+    author: "admin",
+    adminUserId: actor.userId,
+    body: text,
+  });
+  await audit(actor, "comment.replied", { kind: "proofing_session", id: proofingSessionId });
+  return { id };
 }
 
 export async function photosByIds(galleryId: string, ids: string[]) {
