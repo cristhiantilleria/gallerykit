@@ -9,6 +9,7 @@ import {
   shareOpAction,
 } from "@/app/admin/(app)/actions";
 import { ActionForm, Field, FormMessage, SubmitButton } from "@/ui/forms";
+import { ConfirmDialog } from "./dialog";
 
 export type SharingData = {
   links: {
@@ -310,23 +311,37 @@ export function SharingList({ galleryId, sharing }: { galleryId: string; sharing
   const [pending, start] = useTransition();
   const [newUrl, setNewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ text: string; run: () => void } | null>(null);
   const op = (
     kind: "link" | "client",
     action: "revoke" | "rotate" | "reopen",
     id: string,
     confirmText?: string,
   ) => {
-    if (confirmText && !window.confirm(confirmText)) return;
-    start(async () => {
-      const r = await shareOpAction(galleryId, kind, action, id);
-      if (!r.ok) setError(r.error);
-      else if (r.data.url) setNewUrl(r.data.url);
-    });
+    const go = () =>
+      start(async () => {
+        const r = await shareOpAction(galleryId, kind, action, id);
+        if (!r.ok) setError(r.error);
+        else if (r.data.url) setNewUrl(r.data.url);
+      });
+    if (confirmText) setConfirm({ text: confirmText, run: go });
+    else go();
   };
   if (!sharing.links.length && !sharing.clients.length)
     return <p className="muted">Not shared yet. Press Share when you&apos;re ready.</p>;
   return (
     <div className="stack" aria-busy={pending}>
+      <ConfirmDialog
+        open={confirm !== null}
+        title="Are you sure?"
+        body={<p style={{ margin: 0 }}>{confirm?.text}</p>}
+        confirmLabel="Yes, continue"
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          confirm?.run();
+          setConfirm(null);
+        }}
+      />
       {error && (
         <div className="banner" data-tone="error" role="alert">
           {error}

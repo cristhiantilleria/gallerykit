@@ -25,6 +25,7 @@ import {
 } from "@/app/admin/(app)/actions";
 import { THEMES, THEME_IDS } from "@/shared/themes";
 import { ActionForm, Field, FormMessage, SubmitButton } from "@/ui/forms";
+import { ConfirmDialog, TextDialog } from "./dialog";
 import { ShareDialog, SharingList, type SharingData } from "./share-dialog";
 import { UploadPanel, useUploader } from "./uploader";
 
@@ -255,14 +256,8 @@ export function GalleryEditor({
     }
   };
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const bulk = (op: "hide" | "show" | "delete" | "cover" | "retry") => {
-    if (
-      op === "delete" &&
-      !window.confirm(
-        `Delete ${selectedIds.length} photo${selectedIds.length === 1 ? "" : "s"}? You can't undo this from here.`,
-      )
-    )
-      return;
     run(async () => {
       const r = await photosAction(gallery.id, op, selectedIds);
       if (r.ok && op === "delete") setSelected(new Set());
@@ -459,7 +454,29 @@ export function GalleryEditor({
               ))}
             </div>
           )}
+          {photos.length > 0 && visible.length === 0 && (
+            <p className="muted" style={{ padding: "var(--space-5) 0" }}>
+              No photos in this section yet. Go to <strong>All</strong>, select photos, and choose
+              “Move to section…”.
+            </p>
+          )}
           <div ref={sentinel} aria-hidden="true" style={{ height: 1 }} />
+          <ConfirmDialog
+            open={confirmDelete}
+            title={`Delete ${selectedIds.length} photo${selectedIds.length === 1 ? "" : "s"}?`}
+            body={
+              <p style={{ margin: 0 }}>
+                They disappear from the gallery and every client link now, and are permanently
+                removed after 30 days.
+              </p>
+            }
+            confirmLabel="Delete"
+            onClose={() => setConfirmDelete(false)}
+            onConfirm={() => {
+              setConfirmDelete(false);
+              bulk("delete");
+            }}
+          />
 
           {selectedIds.length > 0 && (
             <div className="bulkbar" role="toolbar" aria-label="Selected photos">
@@ -570,7 +587,7 @@ export function GalleryEditor({
               <button
                 className="btn btn-sm"
                 type="button"
-                onClick={() => bulk("delete")}
+                onClick={() => setConfirmDelete(true)}
                 disabled={pending}
               >
                 Delete
@@ -644,64 +661,102 @@ function SectionBar({
   counts: EditorPhoto[];
   run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void;
 }) {
-  const add = () => {
-    const title = window.prompt("Section name (for example: Ceremony)");
-    if (title?.trim()) run(() => sectionAction(galleryId, "create", { title }));
-  };
-  const sectionMenu = (s: { id: string; title: string }) => {
-    const title = window.prompt(
-      `Rename “${s.title}” (leave empty to delete the section; photos stay in the gallery)`,
-      s.title,
-    );
-    if (title === null) return;
-    if (title.trim()) run(() => sectionAction(galleryId, "rename", { sectionId: s.id, title }));
-    else if (window.confirm(`Delete the section “${s.title}”?`)) {
-      onChange("all");
-      run(() => sectionAction(galleryId, "delete", { sectionId: s.id }));
-    }
-  };
+  const [dialog, setDialog] = useState<
+    | { mode: "add" }
+    | { mode: "edit"; section: { id: string; title: string } }
+    | { mode: "delete"; section: { id: string; title: string } }
+    | null
+  >(null);
+  const sectionMenu = (s: { id: string; title: string }) => setDialog({ mode: "edit", section: s });
+  const close = () => setDialog(null);
   return (
-    <div
-      className="row"
-      style={{ marginBottom: "var(--space-3)" }}
-      role="group"
-      aria-label="Show section"
-    >
-      <button
-        className={`btn btn-sm ${current === "all" ? "" : "btn-quiet"}`}
-        aria-pressed={current === "all"}
-        type="button"
-        onClick={() => onChange("all")}
+    <>
+      <TextDialog
+        key={dialog?.mode === "edit" ? dialog.section.id : "add"}
+        open={dialog?.mode === "add" || dialog?.mode === "edit"}
+        title={dialog?.mode === "edit" ? "Rename section" : "Add a section"}
+        label="Section name"
+        initial={dialog?.mode === "edit" ? dialog.section.title : ""}
+        confirmLabel={dialog?.mode === "edit" ? "Save" : "Add section"}
+        onClose={close}
+        onConfirm={(title) => {
+          if (dialog?.mode === "edit")
+            run(() => sectionAction(galleryId, "rename", { sectionId: dialog.section.id, title }));
+          else run(() => sectionAction(galleryId, "create", { title }));
+          close();
+        }}
+        extra={
+          dialog?.mode === "edit" ? (
+            <button
+              className="btn btn-danger"
+              type="button"
+              onClick={() => setDialog({ mode: "delete", section: dialog.section })}
+            >
+              Delete section
+            </button>
+          ) : null
+        }
+      />
+      <ConfirmDialog
+        open={dialog?.mode === "delete"}
+        title="Delete this section?"
+        body={
+          <p style={{ margin: 0 }}>
+            “{dialog?.mode === "delete" ? dialog.section.title : ""}” will be removed. Its photos
+            stay in the gallery.
+          </p>
+        }
+        confirmLabel="Delete section"
+        onClose={close}
+        onConfirm={() => {
+          if (dialog?.mode === "delete") {
+            onChange("all");
+            run(() => sectionAction(galleryId, "delete", { sectionId: dialog.section.id }));
+          }
+          close();
+        }}
+      />
+      <div
+        className="row"
+        style={{ marginBottom: "var(--space-3)" }}
+        role="group"
+        aria-label="Show section"
       >
-        All <span className="muted">{counts.length}</span>
-      </button>
-      {sections.map((s) => (
         <button
-          key={s.id}
-          className={`btn btn-sm ${current === s.id ? "" : "btn-quiet"}`}
-          aria-pressed={current === s.id}
+          className={`btn btn-sm ${current === "all" ? "" : "btn-quiet"}`}
+          aria-pressed={current === "all"}
           type="button"
-          onClick={() => onChange(s.id)}
-          onDoubleClick={() => sectionMenu(s)}
-          title="Double-click to rename"
+          onClick={() => onChange("all")}
         >
-          {s.title}{" "}
-          <span className="muted">{counts.filter((p) => p.sectionId === s.id).length}</span>
+          All <span className="muted">{counts.length}</span>
         </button>
-      ))}
-      {current !== "all" && (
-        <button
-          className="link"
-          type="button"
-          onClick={() => sectionMenu(sections.find((s) => s.id === current)!)}
-        >
-          Rename
+        {sections.map((s) => (
+          <button
+            key={s.id}
+            className={`btn btn-sm ${current === s.id ? "" : "btn-quiet"}`}
+            aria-pressed={current === s.id}
+            type="button"
+            onClick={() => onChange(s.id)}
+            onDoubleClick={() => sectionMenu(s)}
+          >
+            {s.title}{" "}
+            <span className="muted">{counts.filter((p) => p.sectionId === s.id).length}</span>
+          </button>
+        ))}
+        {current !== "all" && (
+          <button
+            className="link"
+            type="button"
+            onClick={() => sectionMenu(sections.find((s) => s.id === current)!)}
+          >
+            Rename
+          </button>
+        )}
+        <button className="link" type="button" onClick={() => setDialog({ mode: "add" })}>
+          Add section
         </button>
-      )}
-      <button className="link" type="button" onClick={add}>
-        Add section
-      </button>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -775,6 +830,7 @@ function GallerySettings({
     ? (gallery.theme as keyof typeof THEMES)
     : "monograph";
   const [theme, setTheme] = useState(initial);
+  const [confirmDeleteGallery, setConfirmDeleteGallery] = useState(false);
   return (
     <section className="panel">
       <h2>Gallery</h2>
@@ -883,16 +939,24 @@ function GallerySettings({
         <button
           className="btn btn-sm btn-danger"
           type="button"
-          onClick={() => {
-            const typed = window.prompt(
-              `This deletes the gallery and all its photos after 30 days. Type the gallery name to confirm:\n${gallery.title}`,
-            );
-            if (typed === gallery.title) run(() => deleteGalleryAction(gallery.id));
-          }}
+          onClick={() => setConfirmDeleteGallery(true)}
         >
           Delete gallery
         </button>
       </div>
+      <ConfirmDialog
+        open={confirmDeleteGallery}
+        title="Delete this gallery?"
+        body={
+          <p style={{ margin: 0 }}>
+            Every link to it stops working now. Its photos are permanently removed after 30 days.
+          </p>
+        }
+        typeToConfirm={gallery.title}
+        confirmLabel="Delete gallery"
+        onClose={() => setConfirmDeleteGallery(false)}
+        onConfirm={() => run(() => deleteGalleryAction(gallery.id))}
+      />
     </section>
   );
 }
