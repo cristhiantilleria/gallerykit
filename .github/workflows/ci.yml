@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate docker-compose.yml
-        run: APP_DOMAIN=gallery.example.test POSTGRES_PASSWORD=x docker compose --env-file .env.example config --quiet
+        run: cp .env.example .env && APP_DOMAIN=gallery.example.test POSTGRES_PASSWORD=x docker compose config --quiet
       - name: Build image
         run: docker build -t gallerykit:ci .
       - name: Boot web + worker against PostgreSQL

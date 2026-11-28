@@ -24,6 +24,8 @@ const env = {
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 120_000,
+  // The dev server compiles each route on first visit, which is slow on CI runners.
+  expect: { timeout: 30_000 },
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
