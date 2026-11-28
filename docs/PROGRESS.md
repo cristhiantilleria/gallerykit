@@ -2,6 +2,25 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-28 — Post-MVP hardening (round 1)
+
+**Changed**
+
+- Scale: the admin editor signs thumbnails on demand and renders the grid in pages; the client
+  gallery payload was trimmed. Measured on a 2,000-photo gallery (dev mode): editor HTML
+  4.6 MB → 0.7 MB (48 KB gzipped), client page 813 KB → 685 KB (39 KB gzipped).
+  `scripts/seed-load.ts` creates load-test galleries.
+- Admin UX: accessible dialogs replace every browser prompt/confirm (sections, deleting photos and
+  galleries, turning off links); empty sections explain what to do.
+- Proofing: the photographer replies to client comments; comments on unpicked photos are now
+  visible to the photographer (previously they weren't shown anywhere).
+- Themes: Plain reviewed and fixed (centred section index/titles; section numbers only in
+  Monograph, where they no longer run into titles).
+- CI: a Docker job validates `docker-compose.yml`, builds the image, and boots web + worker
+  against PostgreSQL 17 (health check, setup page, worker start-up).
+- Tests: 51 unit/integration tests (comments, owner-only actions, module enforcement) and the
+  e2e suite checks that `/admin/orders` is a 404 while selling is off.
+
 ## 2026-11-28 — MVP build (Phases 1–8)
 
 Built continuously at the product owner's request ("build as much as possible, interrupt only for
