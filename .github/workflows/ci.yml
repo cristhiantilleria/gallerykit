@@ -30,3 +30,32 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  docker:
+    # Verifies the Dockerfile and that the image boots: migrations, web health, worker start-up.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: APP_DOMAIN=gallery.example.test POSTGRES_PASSWORD=x docker compose --env-file .env.example config --quiet
+      - name: Build image
+        run: docker build -t gallerykit:ci .
+      - name: Boot web + worker against PostgreSQL
+        run: |
+          docker network create gk
+          docker run -d --name db --network gk -e POSTGRES_PASSWORD=pw postgres:17-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -U postgres && break; sleep 1; done
+          ENV="-e DATABASE_URL=postgres://postgres:pw@db:5432/postgres -e APP_URL=http://localhost:3000 \
+               -e SESSION_SECRET=ci-session-secret-ci-session-secret-000 -e GALLERYKIT_BOOTSTRAP_SECRET=ci-bootstrap-0000 \
+               -e STORAGE_DRIVER=local -e DEMO_MODE=true -e LOCAL_STORAGE_DIR=/tmp/storage"
+          docker run -d --name web --network gk -p 3000:3000 $ENV gallerykit:ci web
+          for i in $(seq 1 60); do curl -fsS http://localhost:3000/api/health && break; sleep 2; done
+          curl -fsS http://localhost:3000/api/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/setup)" = "200"
+          docker run -d --name worker --network gk -e RUN_MIGRATIONS=false $ENV gallerykit:ci worker
+          sleep 10
+          docker logs worker 2>&1 | tee /dev/stderr | grep -q "Starting with concurrency"
+          test "$(docker inspect -f '{{.State.Running}}' worker)" = "true"
+      - name: Container logs
+        if: always()
+        run: docker logs web || true
