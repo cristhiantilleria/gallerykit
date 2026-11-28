@@ -1,0 +1,8 @@
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+	# Uploads go straight to your bucket, so no large request bodies pass through here.
+	request_body {
+		max_size 20MB
+	}
+}

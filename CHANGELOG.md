@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes are documented here. GalleryKit follows [Semantic Versioning](https://semver.org).
+
+## [0.1.0] — 2026-11-28 (unreleased, MVP candidate)
+
+### Added
+
+- First-run setup protected by a bootstrap secret; owner and invited assistant accounts.
+- Galleries with sections, cover, captions and alt text, hide/restrict photos, archive/delete.
+- Direct-to-storage multipart uploads with progress, pause, cancel, retry and resume.
+- Photo processing: format verification, EXIF orientation, sRGB, metadata stripping, responsive
+  WebP variants, web-size JPEG downloads, placeholders, retries and cleanup.
+- Three client-facing themes (Monograph, Darkroom, Plain) with brand colors, fonts, logo,
+  favicon and return-to-website link; white-label by default.
+- One Share dialog: client proofing links (favorites, limits, comments, PIN), guest links
+  (password, downloads), or public.
+- Single-photo downloads and bulk ZIP archives built in parts.
+- Optional selling with Stripe Checkout and verified, idempotent webhook fulfillment.
+- Admin System page with integration health checks; `/api/health`.
+- Docker Compose (Caddy + web + worker + Postgres), plain Node and Vercel deployment.
+- Demo mode with generated sample content.

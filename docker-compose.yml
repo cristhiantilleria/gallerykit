@@ -1,0 +1,62 @@
+# Production-style deployment on one server: Caddy (automatic HTTPS) → web, plus worker and
+# PostgreSQL. Photos live in your S3-compatible bucket (configured in .env).
+#
+#   cp .env.example .env   # fill in APP_URL, secrets and S3_* settings
+#   APP_DOMAIN=gallery.example.com docker compose up -d
+#
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN, e.g. gallery.example.com}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+
+  web:
+    build: .
+    image: gallerykit:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://gallerykit:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/gallerykit
+      JOB_RUNNER_MODE: worker
+    depends_on:
+      db: { condition: service_healthy }
+    command: ["web"]
+
+  worker:
+    image: gallerykit:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://gallerykit:${POSTGRES_PASSWORD}@db:5432/gallerykit
+      JOB_RUNNER_MODE: worker
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      web: { condition: service_healthy }
+    command: ["worker"]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gallerykit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: gallerykit
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gallerykit"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

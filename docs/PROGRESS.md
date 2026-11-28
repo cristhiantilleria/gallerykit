@@ -1,0 +1,93 @@
+# Progress Log
+
+Newest first. Each entry: date, phase, what changed, verification, open items.
+
+## 2026-11-28 — MVP build (Phases 1–8)
+
+Built continuously at the product owner's request ("build as much as possible, interrupt only for
+breaking updates"). Decisions D1–D8 accepted; positioning changed to B2B-first (agencies install,
+photographers use); "obvious and easy" made the top design principle.
+
+**Built**
+
+- Foundation: Next.js 16 app, strict TypeScript, env validation, Drizzle schema + SQL migration,
+  bootstrap-secret setup, admin sessions/invites/roles, Postgres rate limits, audit log, policy
+  module, module enforcement, CSP/security headers (proxy), health endpoint + System page.
+- Storage: S3 adapter + local dev/demo driver with signed URLs; direct multipart uploads with
+  progress, bounded concurrency, retry, pause/cancel and resume of interrupted batches.
+- Processing: Postgres job queue (worker / embedded / tick), photo pipeline (magic-byte check,
+  pixel limit, EXIF orientation, sRGB, metadata stripping, WebP variants, web-size JPEG,
+  placeholder), dead-letter → "Retry", hourly cleanup.
+- Galleries: editor (drop-to-upload, keyboard + drag reorder, sections, bulk hide/delete/restrict,
+  cover, captions/alt), three themes with layouts, branding (logo, favicon, accent with contrast
+  check, fonts, website link), gallery-only landing, white-label.
+- Sharing & proofing: one Share dialog (client / anyone with link / everyone), passwords and
+  PINs, revoke/rotate/reopen, favorites with limits, comments, submit, picks page with Lightroom
+  filter, Clients list.
+- Downloads: single photo (web/original) and split ZIP archives with polling UI.
+- Commerce: products, Stripe Checkout with server pricing, signed + idempotent webhook
+  fulfillment, refunds revoke grants, receipt page, Orders admin; module off by default.
+- Operations: Dockerfile, Docker Compose (Caddy + web + worker + Postgres), vercel.json cron, CI
+  workflow, demo seed, INSTALL/CONFIGURATION/OPERATIONS/TROUBLESHOOTING/DEMO docs, CHANGELOG,
+  LICENSE placeholder, third-party notices, ADR-0015…0017.
+
+**Verification (actual results)**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`: pass, no suppressions.
+- `pnpm test`: 6 files, 45 tests pass (policy matrix, env validation, auth/setup incl. concurrent
+  setup, upload → process → share → proof → download flow on PGlite + local storage, Stripe
+  webhook signature/idempotency/refund, job queue retries/leases).
+- `pnpm test:e2e`: 5 Playwright journeys pass in Chromium (setup, upload, share, client picks,
+  access denial, CSRF origin check) with axe WCAG 2.2 A/AA checks on 4 pages: no serious/critical
+  violations.
+- `pnpm build` passes with no environment variables set.
+- Manual in the browser: setup, gallery creation, 12-photo drop upload, processing, client link,
+  hearts with limit, viewer keyboard/arrows, comments, web download allowed / original refused,
+  send picks, ZIP of picks, picks page; Monograph and Darkroom themes; mobile (375 px) admin and
+  client gallery; dark-mode admin.
+- Demo seed: 27 generated photos processed in ~40 s (~1.5 s/photo) on an Apple Silicon laptop.
+
+**Unverified (no environment available here)**
+
+- Docker image build and Docker Compose deployment (Docker isn't installed on this machine).
+- A real S3-compatible bucket (R2/B2/S3), including CORS — only the local driver was exercised.
+- Stripe Checkout session creation against Stripe's API (webhook path is tested; checkout isn't).
+- SMTP delivery. Vercel deployment and tick-mode throughput.
+- Migrations on a server PostgreSQL (CI job is written but hasn't run; tests use PGlite).
+- Large originals (24–45 MP, 100 MB) and galleries of thousands of photos.
+- Safari/Firefox, real touch devices, and a manual screen-reader pass.
+- The Plain theme was not visually reviewed.
+
+**Known limitations**
+
+- Clients' picks lock after sending until the photographer reopens them (by design).
+- HEIC/RAW not supported; no watermarks; no print sales; no TOTP 2FA yet.
+- Section rename/delete use browser prompts (functional, not polished).
+- Signed preview URLs remain valid up to 2 hours after access is revoked (documented, ADR-0004).
+- LGPL libvips licensing note needs legal review before sale (THIRD_PARTY_NOTICES.md).
+
+## 2026-11-28 — Phase 0: Architecture and product definition
+
+**Changed**
+
+- Created repository with README, AGENTS.md, and docs: PRODUCT, SPEC_REVIEW, ARCHITECTURE,
+  DATA_MODEL, MEDIA, DEPLOYMENT, DOMAINS, DESIGN, ROADMAP, PROGRESS, and ADR-0001…0014.
+- Incorporated the "Frontend independence and modular architecture" amendment: gallery-only
+  deployment as the MVP default, optional modules with dual enforcement (ADR-0014),
+  transport-agnostic services for a future API (ADR-0013), white-label branding, custom-domain
+  guide outline.
+
+**Verification**
+
+- Documentation only; no code, tests, or builds exist yet. Nothing to run.
+- Cost figures in DEPLOYMENT.md are **unverified** assumptions and must be re-checked against
+  current provider pricing.
+- Processing throughput and Vercel duration fit for ZIP parts are **unverified** estimates, to be
+  measured in Phases 3 and 6.
+
+**Open items (need product-owner decisions)**
+
+- Approve or change decisions D1–D8 (ARCHITECTURE.md).
+- Answer open questions 1–7 (PRODUCT.md): commerce scope, staff roles, watermarks, HEIC/RAW,
+  license/distribution, tax, client identity.
+- Environment: install Docker/OrbStack or a local PostgreSQL before Phase 1.
