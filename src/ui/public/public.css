@@ -221,6 +221,10 @@
   margin: 0;
   scroll-margin-top: 80px;
 }
+/* Chapter numbers are part of Monograph's editorial voice; other themes omit them. */
+.sec-num {
+  display: none;
+}
 .pub[data-theme="monograph"] .sec-num {
   display: block;
   font-family: var(--font-label);
@@ -620,4 +624,11 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
+}
+
+/* Plain keeps everything on the centre axis, matching its cover. */
+.pub[data-theme="plain"] .sec-index,
+.pub[data-theme="plain"] .sec-title {
+  justify-content: center;
+  text-align: center;
 }
