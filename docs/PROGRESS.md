@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-28 — Post-MVP hardening (round 2)
+
+**Changed**
+
+- `pnpm gk:doctor`: checks configuration, database, storage, bucket CORS, job runner, Stripe (live
+  key check) and SMTP from the terminal; prints no secrets.
+- System page: bucket CORS check (the most common install mistake).
+- Two-step sign-in for admins (ADR-0018), with migration `0001_two_step_sign_in` (additive).
+- `docs/OWNER_CHECKLIST.md`: what the product owner needs to set up for end-to-end testing.
+
+**Verification:** 65 unit/integration tests and 5 e2e journeys pass locally; 2FA set-up screen
+checked in the browser (QR code and key render). Full 2FA sign-in is covered by tests only.
+
+**Environment note:** the project sits in an iCloud-synced Desktop folder, which created
+"name 2.ext" conflict copies in build output and in the PGlite dev database folder. Source files
+are unaffected (git shows no duplicates). Recommended: move the project outside iCloud-synced
+folders.
+
 ## 2026-11-28 — Post-MVP hardening (round 1)
 
 **Changed**
