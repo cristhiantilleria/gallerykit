@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — Release install verified on a fresh server (CI); v1.0.0
+
+The **Install test** workflow installed v1.0.0-rc.1 from its release bundle on a fresh Ubuntu
+runner, with an S3-compatible test server as the bucket, Caddy HTTPS on `localhost`, and the
+private images pulled with a token: install.sh completed; health, setup page and CSP header through
+Caddy; `gk status` (all containers up), `gk doctor` (database, storage, processing ✓; it correctly
+flagged the test bucket's missing CORS rule); `gk backup` + `gk restore`; and a failed
+`gk upgrade` left the version untouched with the app healthy. Release **v1.0.0** cut afterwards;
+the same workflow also tests upgrading rc.1 → 1.0.0 and rolling back.
+
+Not covered without a real server: a public domain's Let's Encrypt certificate.
+
 ## 2026-11-29 — Agency package and first release candidate
 
 - Release pipeline (`.github/workflows/release.yml`), `install.sh`, `gk` server tool, `fleet.sh`,
@@ -10,8 +22,7 @@ Newest first. Each entry: date, phase, what changed, verification, open items.
   `ghcr.io/cristhiantilleria/gallerykit:1.0.0-rc.1` (amd64 + arm64) and
   `gallerykit-deploy-1.0.0-rc.1.tar.gz` (compose without build step, Caddyfile, scripts, docs).
   Bundle contents checked.
-- **Unverified:** `install.sh`, `gk upgrade/backup/restore` and `fleet.sh` on a real server — waiting
-  for the test VPS.
+- `fleet.sh` hasn't been run against real servers (it only wraps `ssh` + `gk`).
 - **Open (sales setup):** images are private; each buying agency needs read access (e.g. invite to
   the package/repo or a token). Decide when setting up checkout for GalleryKit itself.
 

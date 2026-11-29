@@ -6,8 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag to install (e.g. v1.0.0-rc.1)"
+        description: "Release tag to install (e.g. v1.0.0)"
         required: true
+      upgrade_from:
+        description: "Optional: install this older tag first, then ./gk upgrade to 'version'"
+        required: false
   release:
     types: [published]
 
@@ -20,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.version || github.event.release.tag_name }}
+      FROM_TAG: ${{ github.event.inputs.upgrade_from }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +31,8 @@ jobs:
 
       - name: Download the release bundle
         run: |
-          gh release download "$TAG" --pattern 'gallerykit-deploy-*.tar.gz' --dir /tmp
+          # With upgrade_from, the older release is installed first and upgraded later.
+          gh release download "${FROM_TAG:-$TAG}" --pattern 'gallerykit-deploy-*.tar.gz' --dir /tmp
           sudo mkdir -p /opt && sudo tar xzf /tmp/gallerykit-deploy-*.tar.gz -C /opt
           sudo mv /opt/gallerykit-deploy-* /opt/gallerykit
           # Test the scripts on main against the released images (picks up script fixes).
@@ -83,6 +88,18 @@ jobs:
           if sudo ./gk upgrade 0.0.0-does-not-exist; then echo "upgrade should have failed"; exit 1; fi
           test "$(sudo grep '^GALLERYKIT_VERSION=' .env)" = "$before"
           sudo ./gk wait-healthy
+          curl -fsSk https://localhost/api/health
+
+      - name: Upgrade to the new release (when upgrade_from is set)
+        if: env.FROM_TAG != ''
+        working-directory: /opt/gallerykit
+        run: |
+          sudo ./gk upgrade "${TAG#v}"
+          sudo grep -q "^GALLERYKIT_VERSION=${TAG#v}$" .env
+          curl -fsSk https://localhost/api/health
+          sudo ./gk status | tee /dev/stderr | grep -q "GalleryKit ${TAG#v}"
+          sudo ./gk rollback
+          sudo grep -q "^GALLERYKIT_VERSION=${FROM_TAG#v}$" .env
           curl -fsSk https://localhost/api/health
 
       - name: Logs on failure

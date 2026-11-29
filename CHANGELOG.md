@@ -2,7 +2,11 @@
 
 All notable changes are documented here. GalleryKit follows [Semantic Versioning](https://semver.org).
 
-## [1.0.0-rc.1] — 2026-11-29
+## [1.0.0] — 2026-11-29
+
+First release. Everything below was in 1.0.0-rc.1, plus: the installer passes
+`S3_FORCE_PATH_STYLE` for self-hosted S3 servers, and every release is installed and checked on a
+fresh server by the Install test workflow.
 
 ### Added
 
