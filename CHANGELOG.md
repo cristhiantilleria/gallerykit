@@ -2,10 +2,14 @@
 
 All notable changes are documented here. GalleryKit follows [Semantic Versioning](https://semver.org).
 
-## [0.1.0] — 2026-11-28 (unreleased, MVP candidate)
+## [1.0.0-rc.1] — 2026-11-29
 
 ### Added
 
+- Releases: versioned Docker images (amd64 + arm64) and a deploy bundle per release.
+- `install.sh` one-command server install; `gk` server tool (status, doctor, backup, restore,
+  upgrade with automatic rollback); `fleet.sh` for agencies managing many sites.
+- Agency guide (docs/AGENCY.md).
 - Commercial license v1.0 (Site and Agency editions).
 - iPhone HEIC photos are converted to JPEG in the browser where supported (Safari), with clear
   instructions elsewhere.

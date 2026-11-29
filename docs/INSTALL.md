@@ -24,6 +24,11 @@ Then: [Set up the bucket](#set-up-the-bucket) · [First run](#first-run) · [Opt
 
 ## A. Docker Compose on a VPS (recommended)
 
+**Fastest:** download `gallerykit-deploy-<version>.tar.gz` from the latest GitHub release, copy it to
+the server, extract it and run `sudo ./install.sh`. It installs Docker if needed, asks for the
+domain and bucket, generates all secrets and starts everything. The manual steps below do the same
+by hand (or from a source checkout).
+
 Tested target: a 2 vCPU / 4 GB VPS running Ubuntu 24.04 with Docker installed.
 
 ```bash

@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import pkg from "../../package.json";
 
 const bool = z
   .enum(["true", "false", "1", "0", ""])
@@ -102,4 +103,5 @@ export function isSecureOrigin(): boolean {
   return env().APP_URL.startsWith("https://");
 }
 
-export const APP_VERSION = "0.1.0";
+/** Release version: set in release images (GALLERYKIT_VERSION), otherwise package.json. */
+export const APP_VERSION = process.env.GALLERYKIT_VERSION || pkg.version;

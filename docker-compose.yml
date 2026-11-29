@@ -1,8 +1,9 @@
-# Production-style deployment on one server: Caddy (automatic HTTPS) → web, plus worker and
+# Production deployment on one server: Caddy (automatic HTTPS) → web, plus worker and
 # PostgreSQL. Photos live in your S3-compatible bucket (configured in .env).
 #
-#   cp .env.example .env   # fill in APP_URL, secrets and S3_* settings
-#   APP_DOMAIN=gallery.example.com docker compose up -d
+# From a release (recommended): use install.sh, or set GALLERYKIT_VERSION in .env and run
+#   docker compose pull && docker compose up -d
+# From source (developers): docker compose up -d --build
 #
 services:
   caddy:
@@ -19,7 +20,7 @@ services:
 
   web:
     build: .
-    image: gallerykit:local
+    image: ${GALLERYKIT_IMAGE:-ghcr.io/cristhiantilleria/gallerykit}:${GALLERYKIT_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -30,7 +31,7 @@ services:
     command: ["web"]
 
   worker:
-    image: gallerykit:local
+    image: ${GALLERYKIT_IMAGE:-ghcr.io/cristhiantilleria/gallerykit}:${GALLERYKIT_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     environment:

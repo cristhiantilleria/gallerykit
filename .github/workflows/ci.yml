@@ -22,6 +22,8 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - name: Shell scripts
+        run: shellcheck deploy/install.sh deploy/gk deploy/fleet.sh docker/entrypoint.sh
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

@@ -16,7 +16,11 @@ COPY . .
 RUN pnpm build && pnpm prune --prod --ignore-scripts
 
 FROM base AS runtime
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+ARG GALLERYKIT_VERSION=dev
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 GALLERYKIT_VERSION=$GALLERYKIT_VERSION
+LABEL org.opencontainers.image.source="https://github.com/cristhiantilleria/gallerykit" \
+      org.opencontainers.image.title="GalleryKit" \
+      org.opencontainers.image.licenses="LicenseRef-GalleryKit-Commercial"
 RUN useradd --system --uid 1001 gallerykit
 COPY --from=build --chown=gallerykit /app/node_modules ./node_modules
 COPY --from=build --chown=gallerykit /app/.next ./.next

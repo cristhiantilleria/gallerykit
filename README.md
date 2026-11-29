@@ -37,8 +37,9 @@ Or load sample content first with `pnpm db:seed-demo` ([docs/DEMO.md](docs/DEMO.
 
 ## Install for real
 
-See **[docs/INSTALL.md](docs/INSTALL.md)**: Docker Compose on a VPS (recommended), plain Node,
-Vercel, or container platforms.
+Download the latest release bundle, copy it to a server and run `sudo ./install.sh` — see
+**[docs/INSTALL.md](docs/INSTALL.md)** (Docker on a VPS recommended; plain Node, Vercel and
+container platforms also covered). Agencies: **[docs/AGENCY.md](docs/AGENCY.md)**.
 
 ## Development
 

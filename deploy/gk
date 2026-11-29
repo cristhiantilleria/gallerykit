@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# GalleryKit server operations. Run from the GalleryKit folder on the server.
+set -euo pipefail
+cd "$(cd "$(dirname "$0")" && pwd)"
+
+NODE='node --conditions=react-server --import tsx'
+say() { printf '\033[1m%s\033[0m\n' "$*"; }
+fail() { printf '\033[31mError:\033[0m %s\n' "$*" >&2; exit 1; }
+envget() { grep "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-; }
+set_env() {
+  local tmp; tmp="$(mktemp)"
+  grep -v "^$1=" .env > "$tmp" || true
+  printf '%s=%s\n' "$1" "$2" >> "$tmp"
+  cat "$tmp" > .env && rm -f "$tmp"
+}
+dc() { docker compose "$@"; }
+
+wait_healthy() {
+  local id status
+  for _ in $(seq 1 90); do
+    id="$(dc ps -q web 2>/dev/null || true)"
+    if [ -n "$id" ]; then
+      status="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$id" 2>/dev/null || echo starting)"
+      [ "$status" = "healthy" ] && return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+backup() {
+  mkdir -p backups
+  local file
+  file="backups/gallerykit-$(date +%Y%m%d-%H%M%S)-v$(envget GALLERYKIT_VERSION).dump"
+  dc exec -T db pg_dump -U gallerykit -Fc gallerykit > "$file"
+  [ -s "$file" ] || fail "Backup is empty: $file"
+  echo "$file"
+}
+
+case "${1:-help}" in
+  status)
+    say "GalleryKit $(envget GALLERYKIT_VERSION) at $(envget APP_URL)"
+    dc ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
+    ;;
+  doctor)
+    dc exec -T web $NODE scripts/doctor.ts
+    ;;
+  logs)
+    dc logs --tail 200 -f "${2:-web}"
+    ;;
+  wait-healthy)
+    wait_healthy
+    ;;
+  backup)
+    say "Backing up the database…"
+    file="$(backup)"
+    echo "Saved $file ($(du -h "$file" | cut -f1)). Photos live in your bucket; back that up separately (OPERATIONS.md)."
+    ;;
+  restore)
+    file="${2:-}"
+    [ -f "$file" ] || fail "Usage: ./gk restore backups/<file>.dump"
+    read -r -p "Replace the current database with $file? Type RESTORE to continue: " ok
+    [ "$ok" = "RESTORE" ] || fail "Cancelled."
+    dc stop web worker
+    dc exec -T db pg_restore -U gallerykit -d gallerykit --clean --if-exists --no-owner < "$file"
+    dc start web worker
+    wait_healthy && say "Restored $file." || fail "Restored, but GalleryKit isn't healthy. Check ./gk logs web"
+    ;;
+  upgrade)
+    target="${2:-}"
+    [ -n "$target" ] || fail "Usage: ./gk upgrade <version>   (e.g. 1.1.0; see the Releases page)"
+    target="${target#v}"
+    current="$(envget GALLERYKIT_VERSION)"
+    [ "$target" != "$current" ] || { say "Already on $current."; exit 0; }
+    say "Upgrading $current → $target"
+    say "1/4 Backing up the database"
+    file="$(backup)"; echo "Saved $file"
+    say "2/4 Downloading $target"
+    set_env GALLERYKIT_VERSION "$target"
+    if ! dc pull web worker; then
+      set_env GALLERYKIT_VERSION "$current"
+      fail "Couldn't download version $target. Nothing changed."
+    fi
+    printf '%s\n' "$current" > .gk-previous-version
+    say "3/4 Restarting (migrations run automatically)"
+    dc up -d
+    say "4/4 Checking health"
+    if wait_healthy; then
+      say "Upgraded to $target. Backup: $file"
+    else
+      say "Version $target isn't healthy — rolling back to $current"
+      set_env GALLERYKIT_VERSION "$current"
+      dc up -d
+      wait_healthy || true
+      fail "Rolled back to $current. If the database was changed, restore it: ./gk restore $file"
+    fi
+    ;;
+  rollback)
+    prev="$(cat .gk-previous-version 2>/dev/null || true)"
+    [ -n "$prev" ] || fail "No previous version recorded."
+    set_env GALLERYKIT_VERSION "$prev"
+    dc up -d && wait_healthy && say "Back on $prev."
+    ;;
+  reset-password)
+    [ -n "${2:-}" ] || fail "Usage: ./gk reset-password <admin email>"
+    dc exec web $NODE scripts/reset-password.ts "$2"
+    ;;
+  help|*)
+    cat <<'HELP'
+GalleryKit server commands (run in this folder):
+  ./gk status                 Version, address and container state
+  ./gk doctor                 Check database, storage, jobs, payments and email
+  ./gk backup                 Save a database backup in ./backups
+  ./gk restore <file>         Replace the database with a backup
+  ./gk upgrade <version>      Back up, update, migrate; rolls back automatically if unhealthy
+  ./gk rollback               Return to the version before the last upgrade
+  ./gk logs [web|worker|db]   Follow logs
+  ./gk reset-password <email> Reset an admin's password (also turns off two-step sign-in)
+HELP
+    ;;
+esac

@@ -1,0 +1,83 @@
+name: Release
+# Push a tag like v1.0.0 to publish:
+#   - Docker images ghcr.io/<owner>/gallerykit:<version> (and :latest for non-prereleases),
+#     for linux/amd64 and linux/arm64
+#   - gallerykit-deploy-<version>.tar.gz: everything a server needs (no source code)
+#   - a GitHub release with notes from CHANGELOG.md
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm typecheck && pnpm test
+      - name: Tag matches package.json
+        run: test "${GITHUB_REF_NAME#v}" = "$(node -p "require('./package.json').version")"
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/gallerykit"
+          tags="$image:$version"
+          case "$version" in *-*) ;; *) tags="$tags,$image:latest" ;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          {
+            registry: ghcr.io,
+            username: "${{ github.actor }}",
+            password: "${{ secrets.GITHUB_TOKEN }}",
+          }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          build-args: GALLERYKIT_VERSION=${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build the deploy bundle
+        run: |
+          v="${{ steps.meta.outputs.version }}"
+          d="gallerykit-deploy-$v"
+          mkdir -p "$d/docker"
+          sed '/^    build: \.$/d' docker-compose.yml \
+            | sed "s#ghcr.io/cristhiantilleria/gallerykit#${{ steps.meta.outputs.image }}#g" > "$d/docker-compose.yml"
+          cp docker/Caddyfile "$d/docker/"
+          cp deploy/install.sh deploy/gk deploy/fleet.sh .env.example LICENSE.md THIRD_PARTY_NOTICES.md CHANGELOG.md "$d/"
+          cp docs/INSTALL.md docs/OPERATIONS.md docs/AGENCY.md "$d/"
+          echo "$v" > "$d/VERSION"
+          tar -czf "$d.tar.gz" "$d"
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${{ steps.meta.outputs.version }}"
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "GalleryKit $v" > notes.md
+          printf '\n**Install:** download `gallerykit-deploy-%s.tar.gz`, copy it to your server, extract, run `sudo ./install.sh`.\n**Upgrade:** `./gk upgrade %s`\n' "$v" "$v" >> notes.md
+      - name: Create GitHub release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v="${{ steps.meta.outputs.version }}"
+          flags=""; case "$v" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "gallerykit-deploy-$v.tar.gz" --title "GalleryKit $v" --notes-file notes.md $flags
