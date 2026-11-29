@@ -6,6 +6,8 @@ All notable changes are documented here. GalleryKit follows [Semantic Versioning
 
 ### Added
 
+- iPhone HEIC photos are converted to JPEG in the browser where supported (Safari), with clear
+  instructions elsewhere.
 - Watermarked previews per gallery (text or logo, tiled/centre/corner, strength), with a live
   preview in Settings; downloads and purchases stay clean.
 - Two-step sign-in for admins (authenticator app codes + recovery codes).

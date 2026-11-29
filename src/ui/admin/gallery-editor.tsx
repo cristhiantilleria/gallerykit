@@ -76,7 +76,8 @@ type Props = {
 };
 
 const GRID_PAGE = 240;
-const ACCEPT = ".jpg,.jpeg,.png,.tif,.tiff,.webp,image/jpeg,image/png,image/tiff,image/webp";
+const ACCEPT =
+  ".jpg,.jpeg,.png,.tif,.tiff,.webp,.heic,.heif,image/jpeg,image/png,image/tiff,image/webp,image/heic,image/heif";
 
 function shareSummary(g: EditorGallery, s: SharingData) {
   if (g.status === "archived") return "Archived";
@@ -384,7 +385,7 @@ export function GalleryEditor({
                 Drop photos here
               </p>
               <p style={{ margin: "0 0 var(--space-4)" }}>
-                JPEG, PNG, TIFF or WebP. Thousands at once is fine.
+                JPEG, PNG, TIFF, WebP or iPhone HEIC. Thousands at once is fine.
               </p>
               <button
                 className="btn btn-primary"

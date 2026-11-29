@@ -41,6 +41,15 @@ and uploads only missing parts. Uploads untouched for 48 h become `expired` and 
 
 **Bucket CORS** must allow `PUT` from `APP_URL` and expose `ETag`. The System page tests it.
 
+## iPhone HEIC
+
+No HEVC decoder ships with GalleryKit (patent licensing risk for a commercial product). The
+uploader converts `.heic/.heif` files to high-quality JPEG in the browser with
+`createImageBitmap` (which uses the operating system's decoder, e.g. Apple's in Safari), applying
+orientation, then uploads the JPEG. Browsers that can't decode HEIC show instructions instead.
+Trade-off: camera metadata isn't carried over. iPhones uploading from Safari usually send JPEG
+already.
+
 ## Processing pipeline (`photo.process` job)
 
 | Step     | Detail                                                                                                                                                                                                                                                                                                                  |

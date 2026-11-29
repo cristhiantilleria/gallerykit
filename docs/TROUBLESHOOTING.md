@@ -28,9 +28,16 @@ The job runner isn't running. System → _Photo processing_ shows when it last r
 
 ### "Couldn't process" / "The file couldn't be read"
 
-The file isn't a JPEG, PNG, TIFF or WebP image, is corrupt, or is over 200 megapixels. HEIC and
-RAW files aren't supported — export JPEGs from your editing software. Select the photo and press
+The file isn't a JPEG, PNG, TIFF or WebP image, is corrupt, or is over 200 megapixels. RAW files
+aren't supported — export JPEGs from your editing software. Select the photo and press
 **Retry** after fixing a transient problem (e.g. storage outage).
+
+### "This browser can't read iPhone HEIC photos"
+
+GalleryKit converts iPhone HEIC photos to JPEG in the browser using the computer's own decoder
+(no HEVC decoder is shipped, to avoid patent licensing). Safari on macOS and iOS can do this; other
+browsers can't. Upload from Safari, or export the photos as JPEG first (Photos → File → Export).
+Converted photos don't keep camera details such as the date taken.
 
 ### Clients see "This gallery isn't available"
 

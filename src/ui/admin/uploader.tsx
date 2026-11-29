@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { HEIC_HELP, heicToJpeg, isHeic } from "./heic";
 
 /**
  * Direct-to-storage uploader (MEDIA.md § Upload flow): multipart parts with progress, bounded
@@ -142,6 +143,7 @@ export function useUploader({
 }) {
   const [files, setFiles] = useState<FileState[]>([]);
   const [paused, setPaused] = useState(false);
+  const [converting, setConverting] = useState(0);
   const [hideInterrupted, setHideInterrupted] = useState(false);
   const savedRaw = useSavedRaw(galleryId);
   const interrupted = useMemo<Saved | null>(() => {
@@ -285,7 +287,29 @@ export function useUploader({
   }, [pump]);
 
   const add = useCallback(
-    async (list: File[]) => {
+    async (input: File[]) => {
+      if (!input.length) return;
+      // Convert iPhone HEIC photos in the browser first (see heic.ts); unreadable ones are
+      // listed as rejected with instructions.
+      const list: File[] = [];
+      const heic = input.filter(isHeic);
+      if (heic.length) setConverting(heic.length);
+      for (const file of input) {
+        if (!isHeic(file)) {
+          list.push(file);
+          continue;
+        }
+        const jpeg = await heicToJpeg(file);
+        setConverting((n) => Math.max(0, n - 1));
+        if (jpeg) list.push(jpeg);
+        else {
+          filesRef.current = [
+            ...filesRef.current.filter((f) => f.fingerprint !== fp(file)),
+            { file, fingerprint: fp(file), loaded: 0, status: "rejected", error: HEIC_HELP },
+          ];
+          setFiles(filesRef.current);
+        }
+      }
       if (!list.length) return;
       if (abortRef.current.signal.aborted) abortRef.current = new AbortController();
       const known = new Set(filesRef.current.map((f) => f.fingerprint));
@@ -452,6 +476,7 @@ export function useUploader({
     files,
     summary: { ...summary, eta },
     paused,
+    converting,
     interrupted,
     add,
     retryFailed,
@@ -466,6 +491,13 @@ export type Uploader = ReturnType<typeof useUploader>;
 
 export function UploadPanel({ u }: { u: Uploader }) {
   const { summary } = u;
+  const convertingNote =
+    u.converting > 0 ? (
+      <div className="banner" role="status">
+        Converting {u.converting} iPhone photo{u.converting === 1 ? "" : "s"} to JPEG…
+      </div>
+    ) : null;
+  if (convertingNote && !summary.total) return convertingNote;
   if (u.interrupted && !summary.total) {
     return (
       <div className="banner" data-tone="warning" role="status">
@@ -484,16 +516,18 @@ export function UploadPanel({ u }: { u: Uploader }) {
     <section className="uq" aria-label="Uploads">
       <div className="uq-head" role="status" aria-live="polite">
         <strong>
-          {summary.active
-            ? `Uploading ${summary.done} of ${summary.total - summary.rejected.length}`
-            : `Uploaded ${summary.done} of ${summary.total - summary.rejected.length}`}
+          {summary.total === summary.rejected.length
+            ? `Couldn't add ${summary.total === 1 ? "this photo" : `these ${summary.total} photos`}`
+            : summary.active
+              ? `Uploading ${summary.done} of ${summary.total - summary.rejected.length}`
+              : `Uploaded ${summary.done} of ${summary.total - summary.rejected.length}`}
         </strong>
         <span className="muted">
           {summary.active
             ? u.paused
               ? "Paused"
               : summary.eta
-            : summary.failed.length
+            : summary.failed.length || summary.done === 0
               ? ""
               : "Processing will finish in the background."}
         </span>
