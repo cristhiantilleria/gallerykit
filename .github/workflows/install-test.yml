@@ -1,6 +1,6 @@
 name: Install test
 # Installs a published release on a fresh Ubuntu runner exactly as an operator would — release
-# bundle, install.sh, private images, Caddy HTTPS — with MinIO standing in for the S3 bucket.
+# bundle, install.sh, private images, Caddy HTTPS — with S3Mock standing in for the S3 bucket.
 # Then exercises gk: status, doctor, backup, restore, and a failed upgrade that must change nothing.
 on:
   workflow_dispatch:
@@ -34,13 +34,12 @@ jobs:
           sudo cp deploy/install.sh deploy/gk deploy/fleet.sh /opt/gallerykit/
           ls -la /opt/gallerykit
 
-      - name: Start MinIO as the S3 bucket
+      - name: Start an S3-compatible test server (Adobe S3Mock)
         run: |
-          docker run -d --name minio -p 9000:9000 -e MINIO_ROOT_USER=gkminio -e MINIO_ROOT_PASSWORD=gkminio-secret-123 \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
-          for i in $(seq 1 30); do curl -fs http://localhost:9000/minio/health/live && break; sleep 1; done
-          docker run --rm --network host --entrypoint sh minio/mc:RELEASE.2025-04-16T18-13-26Z -c \
-            "mc alias set local http://localhost:9000 gkminio gkminio-secret-123 && mc mb local/gallerykit"
+          docker run -d --name s3 -p 9090:9090 -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=gallerykit adobe/s3mock:5.2.3
+          for i in $(seq 1 60); do curl -fs http://localhost:9090/ >/dev/null && break; sleep 1; done
+          curl -s -o /dev/null -w "create bucket: %{http_code}\n" -X PUT http://localhost:9090/gallerykit || true
+          curl -fs http://localhost:9090/gallerykit >/dev/null && echo "bucket ready"
 
       - name: Run install.sh (non-interactive)
         working-directory: /opt/gallerykit
@@ -48,8 +47,8 @@ jobs:
           HOST_IP="$(ip -4 addr show docker0 | grep -oP '(?<=inet\s)\d+(\.\d+){3}')"
           sudo -E env \
             APP_DOMAIN=localhost \
-            S3_ENDPOINT="http://$HOST_IP:9000" S3_REGION=us-east-1 S3_BUCKET=gallerykit \
-            S3_ACCESS_KEY_ID=gkminio S3_SECRET_ACCESS_KEY=gkminio-secret-123 S3_FORCE_PATH_STYLE=true \
+            S3_ENDPOINT="http://$HOST_IP:9090" S3_REGION=us-east-1 S3_BUCKET=gallerykit \
+            S3_ACCESS_KEY_ID=test-key S3_SECRET_ACCESS_KEY=test-secret-123 S3_FORCE_PATH_STYLE=true \
             GHCR_USER="${{ github.actor }}" GHCR_TOKEN="${{ github.token }}" \
             ./install.sh
 
