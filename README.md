@@ -61,4 +61,4 @@ Read [AGENTS.md](AGENTS.md) before changing code.
 | [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATA_MODEL](docs/DATA_MODEL.md) · [MEDIA](docs/MEDIA.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [ADRs](docs/adr/) | Engineering                      |
 | [SPEC_REVIEW](docs/SPEC_REVIEW.md)                                                                                                                      | Phase 0 review of the directives |
 
-License: see [LICENSE.md](LICENSE.md) (placeholder) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+License: see [LICENSE.md](LICENSE.md) (commercial, Site and Agency editions) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

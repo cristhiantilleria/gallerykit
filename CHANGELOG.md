@@ -6,6 +6,7 @@ All notable changes are documented here. GalleryKit follows [Semantic Versioning
 
 ### Added
 
+- Commercial license v1.0 (Site and Agency editions).
 - iPhone HEIC photos are converted to JPEG in the browser where supported (Safari), with clear
   instructions elsewhere.
 - Watermarked previews per gallery (text or logo, tiled/centre/corner, strength), with a live
