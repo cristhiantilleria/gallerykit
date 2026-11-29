@@ -56,7 +56,7 @@ Read [AGENTS.md](AGENTS.md) before changing code.
 |                                                                                                                                                         |                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | [INSTALL](docs/INSTALL.md) · [CONFIGURATION](docs/CONFIGURATION.md) · [DOMAINS](docs/DOMAINS.md)                                                        | Setting up                       |
-| [OPERATIONS](docs/OPERATIONS.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) · [DEMO](docs/DEMO.md)                                                    | Running it                       |
+| [OPERATIONS](docs/OPERATIONS.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) · [DEMO](docs/DEMO.md) · [OWNER_CHECKLIST](docs/OWNER_CHECKLIST.md)       | Running it                       |
 | [PRODUCT](docs/PRODUCT.md) · [DESIGN](docs/DESIGN.md) · [ROADMAP](docs/ROADMAP.md) · [PROGRESS](docs/PROGRESS.md)                                       | Product                          |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATA_MODEL](docs/DATA_MODEL.md) · [MEDIA](docs/MEDIA.md) · [DEPLOYMENT](docs/DEPLOYMENT.md) · [ADRs](docs/adr/) | Engineering                      |
 | [SPEC_REVIEW](docs/SPEC_REVIEW.md)                                                                                                                      | Phase 0 review of the directives |

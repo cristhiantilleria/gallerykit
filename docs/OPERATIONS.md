@@ -8,6 +8,10 @@
   (write/read/delete), background jobs (heartbeat, waiting and failed counts), Stripe, email and
   HTTPS, each with a plain-language fix. **Run full check** also verifies the SMTP connection.
 
+- `pnpm gk:doctor` (on the server) runs every check from the terminal, including bucket CORS, a
+  live Stripe key check and the SMTP connection. It prints no secrets and exits with code 1 when
+  something needs fixing — handy right after installing or changing `.env`.
+
 ## Upgrading
 
 Releases follow semantic versioning; read [CHANGELOG.md](../CHANGELOG.md) first. Database

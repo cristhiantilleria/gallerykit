@@ -8,6 +8,7 @@ export type SignedGetOptions = {
   downloadName?: string;
   cacheControl?: string;
 };
+export type CorsRule = { origins: string[]; methods: string[]; exposeHeaders: string[] };
 export type Part = { partNumber: number; etag: string; size: number };
 
 /** Minimal object-storage contract. Implemented by the S3 adapter and the local dev driver. */
@@ -15,6 +16,8 @@ export interface Storage {
   readonly driver: "s3" | "local";
   /** Origin that browsers load media from and upload to (for CSP). */
   readonly browserOrigin: string;
+  /** Bucket CORS rules, or null when the driver has none (local) or the provider won't say. */
+  corsRules?(): Promise<CorsRule[] | null>;
   put(key: string, body: Buffer, opts: PutOptions): Promise<void>;
   /** Streams an object of unknown length into storage (used for ZIP archives). */
   putStream(key: string, body: Readable, opts: PutOptions): Promise<number>;

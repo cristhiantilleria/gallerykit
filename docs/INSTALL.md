@@ -134,7 +134,8 @@ the platform's Postgres as `DATABASE_URL`. Or run one service with `JOB_RUNNER_M
 4. **Lifecycle rules** (recommended): abort incomplete multipart uploads after 2 days; expire
    objects under `archives/` after 14 days.
 
-The admin **System** page tests that the key can write, read and delete.
+The admin **System** page (or `pnpm gk:doctor` on the server) tests that the key can write, read
+and delete, and that the CORS rule allows uploads from `APP_URL`.
 
 ## First run
 

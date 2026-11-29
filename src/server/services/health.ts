@@ -1,6 +1,7 @@
 import "server-only";
 import { count, desc, eq, sql } from "drizzle-orm";
 import { emailConfigured, verifyEmail } from "@/integrations/email";
+import { stripe } from "@/integrations/stripe";
 import { storage } from "@/integrations/storage";
 import { db, t } from "../db";
 import { env } from "../env";
@@ -30,6 +31,11 @@ export async function liveness(): Promise<boolean> {
  */
 export async function systemHealth(actor: Actor, opts: { deep?: boolean } = {}): Promise<Check[]> {
   requireAdmin(actor);
+  return runChecks(opts);
+}
+
+/** Shared by the System page (admins) and `pnpm gk:doctor` (server operators). */
+export async function runChecks(opts: { deep?: boolean } = {}): Promise<Check[]> {
   const e = env();
   const checks: Check[] = [];
 
@@ -84,6 +90,8 @@ export async function systemHealth(actor: Actor, opts: { deep?: boolean } = {}):
     });
   }
 
+  checks.push(await corsCheck());
+
   const [beat] = await db()
     .select()
     .from(t.jobRunnerHeartbeats)
@@ -113,6 +121,25 @@ export async function systemHealth(actor: Actor, opts: { deep?: boolean } = {}):
           : undefined,
   });
 
+  if (stripeConfigured() && opts.deep) {
+    const problem = await verifyStripeKey();
+    if (problem) {
+      checks.push({
+        id: "stripe-key",
+        label: "Stripe key",
+        status: "error",
+        detail: problem,
+        fix: "Copy the secret key again from Stripe → Developers → API keys.",
+      });
+    } else {
+      checks.push({
+        id: "stripe-key",
+        label: "Stripe key",
+        status: "ok",
+        detail: `Accepted by Stripe (${e.STRIPE_SECRET_KEY!.startsWith("sk_live_") ? "LIVE mode" : "test mode"})`,
+      });
+    }
+  }
   if (stripeConfigured()) {
     const [last] = await db()
       .select()
@@ -175,6 +202,64 @@ export async function systemHealth(actor: Actor, opts: { deep?: boolean } = {}):
   return checks;
 }
 
+/**
+ * Direct uploads fail without bucket CORS, and it's the most common install mistake. Checks that a
+ * rule allows PUT and GET from APP_URL's origin and exposes ETag.
+ */
+export async function corsCheck(): Promise<Check> {
+  const e = env();
+  const s = storage();
+  if (e.STORAGE_DRIVER === "local" || !s.corsRules) {
+    return {
+      id: "cors",
+      label: "Bucket CORS",
+      status: "off",
+      detail: "Not needed for local storage",
+    };
+  }
+  const origin = new URL(e.APP_URL).origin;
+  const rules = await s.corsRules();
+  const fix = `Add a CORS rule on the bucket allowing ${origin} with methods GET and PUT and exposing the ETag header (docs/INSTALL.md § Set up the bucket).`;
+  if (rules === null) {
+    return {
+      id: "cors",
+      label: "Bucket CORS",
+      status: "warning",
+      detail: "Couldn't read the bucket's CORS rules (the key may not be allowed to)",
+      fix: `If uploads fail, check: ${fix}`,
+    };
+  }
+  const match = rules.find(
+    (r) =>
+      (r.origins.includes(origin) || r.origins.includes("*")) &&
+      r.methods.includes("PUT") &&
+      r.methods.includes("GET"),
+  );
+  if (!match)
+    return {
+      id: "cors",
+      label: "Bucket CORS",
+      status: "error",
+      detail: `No rule allows uploads from ${origin}`,
+      fix,
+    };
+  if (!match.exposeHeaders.includes("etag") && !match.exposeHeaders.includes("*")) {
+    return {
+      id: "cors",
+      label: "Bucket CORS",
+      status: "error",
+      detail: "Uploads are allowed but the ETag header isn't exposed",
+      fix,
+    };
+  }
+  return {
+    id: "cors",
+    label: "Bucket CORS",
+    status: "ok",
+    detail: `Uploads allowed from ${origin}`,
+  };
+}
+
 export function overallStatus(checks: Check[]): "ok" | "warning" | "error" {
   if (checks.some((c) => c.status === "error")) return "error";
   if (checks.some((c) => c.status === "warning")) return "warning";
@@ -206,4 +291,13 @@ export async function quickStatus(
   if (e.NODE_ENV === "production" && !e.APP_URL.startsWith("https://"))
     return { status: "error", label: "Not using HTTPS" };
   return { status: "ok", label: "All good" };
+}
+
+async function verifyStripeKey(): Promise<string | null> {
+  try {
+    await stripe().balance.retrieve();
+    return null;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
 }

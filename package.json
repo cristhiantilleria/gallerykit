@@ -26,7 +26,8 @@
     "db:migrate": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/migrate.ts",
     "db:dev": "tsx scripts/dev-db.ts",
     "db:seed-demo": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/seed-demo.ts",
-    "gk:reset-password": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/reset-password.ts"
+    "gk:reset-password": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/reset-password.ts",
+    "gk:doctor": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/doctor.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1179.0",

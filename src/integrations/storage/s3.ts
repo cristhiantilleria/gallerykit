@@ -4,6 +4,7 @@ import {
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
   DeleteObjectsCommand,
+  GetBucketCorsCommand,
   GetObjectCommand,
   HeadObjectCommand,
   ListMultipartUploadsCommand,
@@ -15,7 +16,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { Readable } from "node:stream";
-import type { Part, PutOptions, SignedGetOptions, Storage } from "./types";
+import type { CorsRule, Part, PutOptions, SignedGetOptions, Storage } from "./types";
 
 type S3Config = {
   endpoint?: string;
@@ -49,6 +50,21 @@ export class S3Storage implements Storage {
     this.browserOrigin = cfg.forcePathStyle
       ? endpoint.origin
       : `${endpoint.protocol}//${cfg.bucket}.${endpoint.host}`;
+  }
+
+  async corsRules(): Promise<CorsRule[] | null> {
+    try {
+      const res = await this.client.send(new GetBucketCorsCommand({ Bucket: this.bucket }));
+      return (res.CORSRules ?? []).map((r) => ({
+        origins: r.AllowedOrigins ?? [],
+        methods: (r.AllowedMethods ?? []).map((m) => m.toUpperCase()),
+        exposeHeaders: (r.ExposeHeaders ?? []).map((h) => h.toLowerCase()),
+      }));
+    } catch (err) {
+      // "NoSuchCORSConfiguration" means none is set; other errors mean we can't tell.
+      if ((err as { name?: string }).name === "NoSuchCORSConfiguration") return [];
+      return null;
+    }
   }
 
   async put(key: string, body: Buffer, opts: PutOptions) {
