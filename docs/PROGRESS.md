@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — Agency package and first release candidate
+
+- Release pipeline (`.github/workflows/release.yml`), `install.sh`, `gk` server tool, `fleet.sh`,
+  `docs/AGENCY.md`; CI runs shellcheck on the scripts.
+- **v1.0.0-rc.1 released** (private prerelease): multi-arch image
+  `ghcr.io/cristhiantilleria/gallerykit:1.0.0-rc.1` (amd64 + arm64) and
+  `gallerykit-deploy-1.0.0-rc.1.tar.gz` (compose without build step, Caddyfile, scripts, docs).
+  Bundle contents checked.
+- **Unverified:** `install.sh`, `gk upgrade/backup/restore` and `fleet.sh` on a real server — waiting
+  for the test VPS.
+- **Open (sales setup):** images are private; each buying agency needs read access (e.g. invite to
+  the package/repo or a token). Decide when setting up checkout for GalleryKit itself.
+
 ## 2026-11-29 — Purchase receipt email verified
 
 Second Stripe test purchase (4242 card) with SMTP configured: order fulfilled by the webhook,
