@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
-NODE='node --conditions=react-server --import tsx'
+NODE=(node --conditions=react-server --import tsx)
 say() { printf '\033[1m%s\033[0m\n' "$*"; }
 fail() { printf '\033[31mError:\033[0m %s\n' "$*" >&2; exit 1; }
 envget() { grep "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-; }
@@ -43,7 +43,7 @@ case "${1:-help}" in
     dc ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
     ;;
   doctor)
-    dc exec -T web $NODE scripts/doctor.ts
+    dc exec -T web "${NODE[@]}" scripts/doctor.ts
     ;;
   logs)
     dc logs --tail 200 -f "${2:-web}"
@@ -64,7 +64,7 @@ case "${1:-help}" in
     dc stop web worker
     dc exec -T db pg_restore -U gallerykit -d gallerykit --clean --if-exists --no-owner < "$file"
     dc start web worker
-    wait_healthy && say "Restored $file." || fail "Restored, but GalleryKit isn't healthy. Check ./gk logs web"
+    if wait_healthy; then say "Restored $file."; else fail "Restored, but GalleryKit isn't healthy. Check ./gk logs web"; fi
     ;;
   upgrade)
     target="${2:-}"
@@ -103,7 +103,7 @@ case "${1:-help}" in
     ;;
   reset-password)
     [ -n "${2:-}" ] || fail "Usage: ./gk reset-password <admin email>"
-    dc exec web $NODE scripts/reset-password.ts "$2"
+    dc exec web "${NODE[@]}" scripts/reset-password.ts "$2"
     ;;
   help|*)
     cat <<'HELP'
