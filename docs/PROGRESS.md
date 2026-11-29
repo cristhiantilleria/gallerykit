@@ -2,6 +2,18 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — Product decisions implemented
+
+- Decisions recorded in PRODUCT.md (license editions, watermarks, HEIC, PIN identity, tax later).
+- **Watermarked previews** (migration 0002): per gallery, studio style in Settings with live
+  preview; clients only get `wm_*` images, never a clean fallback; downloads/purchases stay clean.
+  Verified on R2 in the browser (client viewer serves `wm_w1600`); 4 tests.
+- **HEIC**: converted to JPEG in the browser with the OS decoder (no HEVC decoder shipped).
+  Verified here: the fallback message in Chromium (which can't decode HEIC; real `sips`-made HEIC
+  file) and the convert-and-upload path. **Unverified:** decoding a real HEIC in Safari.
+- **LICENSE.md** is now a draft commercial license (Site and Agency editions) for lawyer review;
+  prices, update period, support terms and governing law are placeholders.
+
 ## 2026-11-29 — Email verified; project moved; keys rotated
 
 - Project moved to `~/Projects/gallerykit` (out of the iCloud-synced Desktop, which had been
