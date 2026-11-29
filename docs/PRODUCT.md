@@ -138,7 +138,19 @@ uploaded by buyers, i18n beyond English strings being externalized.
 - Nontechnical operation: every operational state (failed jobs, misconfigured CORS, webhook not
   received) is visible in the admin health page with a plain-language fix.
 
-## Open questions for the product owner
+## Product decisions (2026-11-29)
+
+| Question        | Decision                                                                                                                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| License model   | Sell both: a **per-site license** (solo designers, single studios) and an **agency pack** for unlimited client sites. Prices to be set. No license server: terms are contractual.                                                                                         |
+| Watermarks      | **In v1.** Optional per gallery; watermarks are burned into preview images clients see. Permitted downloads and purchases are delivered clean.                                                                                                                            |
+| HEIC (iPhone)   | **Supported without shipping an HEVC decoder** (patent risk): the browser converts HEIC to JPEG before upload where it can (Safari/macOS uses Apple's decoder; iPhones usually convert automatically); otherwise a clear "export as JPEG" message. RAW stays unsupported. |
+| Client identity | Link + optional PIN for v1. Email confirmation later.                                                                                                                                                                                                                     |
+| Tax             | Left to the photographer in v1; Stripe Tax as an optional switch later.                                                                                                                                                                                                   |
+| Commerce scope  | Digital downloads only in v1 (print sales deferred).                                                                                                                                                                                                                      |
+| Staff accounts  | Owner + assistant roles are enough for v1.                                                                                                                                                                                                                                |
+
+## Original open questions (answered above)
 
 1. **Commerce scope.** Confirm v1 sells digital downloads only, with print sales deferred. (Print
    sales imply lab integrations or manual fulfillment, shipping, and tax — a large scope.)
