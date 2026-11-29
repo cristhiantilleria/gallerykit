@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — GalleryKit 1.0.0 released
+
+- **v1.0.0** published (private): images `ghcr.io/cristhiantilleria/gallerykit:1.0.0` and `:latest`
+  (amd64 + arm64) and `gallerykit-deploy-1.0.0.tar.gz`.
+- Install test on fresh runners: **fresh install of 1.0.0** passes every step; **upgrade
+  1.0.0-rc.1 → 1.0.0** with `gk upgrade` passes, and `gk rollback` back to rc.1 stays healthy.
+- The Release workflow now runs the install test automatically after publishing.
+
 ## 2026-11-29 — Release install verified on a fresh server (CI); v1.0.0
 
 The **Install test** workflow installed v1.0.0-rc.1 from its release bundle on a fresh Ubuntu
