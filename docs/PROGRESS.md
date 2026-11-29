@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — Email verified; project moved; keys rotated
+
+- Project moved to `~/Projects/gallerykit` (out of the iCloud-synced Desktop, which had been
+  creating duplicate files in the PGlite data folder). Git history and remote unchanged.
+- R2 and Stripe test keys rotated by the owner's assistant; `pnpm gk:doctor` passes every check
+  from the new location, including "SMTP connection verified".
+- Email verified: a client invitation sent through the Mailtrap sandbox (send job succeeded).
+- Stripe account public name set to "Lumen Studio" for test checkouts (account-wide setting).
+
 ## 2026-11-28 — End-to-end verification with real services
 
 The product owner's assistant connected a Cloudflare R2 bucket (`gallerykit-test`, private, CORS
@@ -119,7 +128,7 @@ photographers use); "obvious and easy" made the top design principle.
 
 - The full Docker Compose stack with Caddy and real HTTPS on a server (the image itself is now
   built and booted in CI; see the hardening round 1 entry).
-- SMTP delivery. Vercel deployment and tick-mode throughput.
+- Vercel deployment and tick-mode throughput.
 - Large originals (24–45 MP, 100 MB) and galleries of thousands of photos.
 - Safari/Firefox, real touch devices, and a manual screen-reader pass.
 - The Plain theme was not visually reviewed.
