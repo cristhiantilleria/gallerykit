@@ -4,7 +4,8 @@
 #   sudo ./install.sh
 #
 # Asks for the domain and bucket details (or reads them from the environment: APP_DOMAIN,
-# S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY), installs Docker if
+# S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, optional
+# S3_FORCE_PATH_STYLE), installs Docker if
 # needed, writes .env with generated secrets, starts GalleryKit with automatic HTTPS, and prints the
 # address and one-time setup secret. Safe to re-run: an existing .env is kept.
 #
@@ -66,6 +67,8 @@ if [ ! -f .env ]; then
   set_env S3_BUCKET "$S3_BUCKET"
   set_env S3_ACCESS_KEY_ID "$S3_ACCESS_KEY_ID"
   set_env S3_SECRET_ACCESS_KEY "$S3_SECRET_ACCESS_KEY"
+  # Self-hosted S3 servers (MinIO, Garage…) usually need path-style URLs.
+  if [ -n "${S3_FORCE_PATH_STYLE:-}" ]; then set_env S3_FORCE_PATH_STYLE "$S3_FORCE_PATH_STYLE"; fi
   set_env JOB_RUNNER_MODE worker
   set_env JOB_CONCURRENCY 2
   set_env GALLERYKIT_VERSION "$(cat VERSION 2>/dev/null || echo latest)"
