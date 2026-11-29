@@ -1,5 +1,7 @@
 import { emailConfigured } from "@/integrations/email";
 import { listAdmins } from "@/server/services/auth";
+import { twoFactorStatus } from "@/server/services/two-factor";
+import { TwoFactorPanel } from "@/ui/admin/two-factor";
 import { enabledModules, getSettings, stripeConfigured } from "@/server/settings";
 import { FONT_PAIRINGS, THEMES, THEME_IDS } from "@/shared/themes";
 import { AdminList, InviteForm } from "@/ui/admin/settings-forms";
@@ -11,10 +13,11 @@ export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const admin = await requireAdminPage();
-  const [s, modules, admins] = await Promise.all([
+  const [s, modules, admins, twoStep] = await Promise.all([
     getSettings(),
     enabledModules(),
     listAdmins(admin),
+    twoFactorStatus(admin),
   ]);
   const isOwner = admin.role === "owner";
   return (
@@ -205,6 +208,12 @@ export default async function SettingsPage() {
           selfId={admin.userId}
         />
         {isOwner && <InviteForm emailEnabled={emailConfigured()} />}
+      </section>
+
+      <section className="panel" aria-labelledby="2fa-h">
+        <h2 id="2fa-h">Two-step sign-in</h2>
+        <p className="panel-desc">A code from your phone, in addition to your password.</p>
+        <TwoFactorPanel enabled={twoStep.enabled} recoveryCodesLeft={twoStep.recoveryCodesLeft} />
       </section>
 
       <section className="panel" aria-labelledby="pw-h">

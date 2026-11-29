@@ -22,6 +22,12 @@ import { reopenProofingSession } from "@/server/services/sharing";
 import { retryPhoto } from "@/server/services/galleries";
 import { env } from "@/server/env";
 import { replyToClient } from "@/server/services/viewing";
+import {
+  beginTwoFactor,
+  confirmTwoFactor,
+  disableTwoFactor,
+  regenerateRecoveryCodes,
+} from "@/server/services/two-factor";
 import { runAction } from "@/web/action";
 import { currentAdmin } from "@/web/actor";
 import { adminCookieName, setCookie } from "@/web/cookies";
@@ -332,6 +338,34 @@ export async function changePasswordAction(_: unknown, form: FormData) {
     );
     await setCookie(adminCookieName(), session.token, session.expiresAt);
   }, "Password changed. Other devices were signed out.");
+}
+
+/* Two-step sign-in ------------------------------------------------------------------------ */
+
+export async function twoFactorBeginAction() {
+  return runAction(async () => beginTwoFactor(await admin()));
+}
+
+export async function twoFactorConfirmAction(_: unknown, form: FormData) {
+  return runAction(async () => {
+    const r = await confirmTwoFactor(await admin(), str(form, "code") ?? "");
+    revalidatePath("/admin/settings");
+    return r;
+  });
+}
+
+export async function twoFactorDisableAction(_: unknown, form: FormData) {
+  return runAction(async () => {
+    await disableTwoFactor(await admin(), {
+      password: str(form, "password") ?? "",
+      code: str(form, "code") ?? "",
+    });
+    revalidatePath("/admin/settings");
+  }, "Two-step sign-in is off.");
+}
+
+export async function twoFactorCodesAction(_: unknown, form: FormData) {
+  return runAction(async () => regenerateRecoveryCodes(await admin(), str(form, "code") ?? ""));
 }
 
 /* Commerce -------------------------------------------------------------------------------- */

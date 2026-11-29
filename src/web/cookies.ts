@@ -4,6 +4,8 @@ import { isSecureOrigin } from "@/server/env";
 
 const prefix = () => (isSecureOrigin() ? "__Host-" : "");
 export const adminCookieName = () => `${prefix()}gk_admin`;
+/** Short-lived: a correct password waiting for the authenticator code. */
+export const challengeCookieName = () => `${prefix()}gk_2step`;
 export const visitorCookieName = (galleryId: string) =>
   `${prefix()}gk_v_${galleryId.replace(/-/g, "")}`;
 

@@ -87,10 +87,10 @@ describe("first-run setup and admin auth", () => {
     const stored = await db()
       .select()
       .from(t.adminSessions)
-      .where(eq(t.adminSessions.tokenHash, hashToken(session.token)));
+      .where(eq(t.adminSessions.tokenHash, hashToken(session.token!)));
     expect(stored).toHaveLength(1);
     const raw = await db().select().from(t.adminSessions);
-    expect(JSON.stringify(raw)).not.toContain(session.token);
+    expect(JSON.stringify(raw)).not.toContain(session.token!);
     expect((await adminFromSessionToken(session.token))?.role).toBe("owner");
     await logout(session.token);
     expect(await adminFromSessionToken(session.token)).toBeNull();

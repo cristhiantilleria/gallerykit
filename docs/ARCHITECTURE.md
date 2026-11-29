@@ -95,6 +95,8 @@ Denied access to a gallery returns 404, not 403, to avoid confirming existence.
 - **Admin**: email + password (argon2id), server-side session table, opaque 32-byte token in an
   `HttpOnly; Secure; SameSite=Lax; Path=/` cookie with `__Host-` prefix. Idle timeout and absolute
   lifetime. Session rotation on login and privilege change. Rate-limited login.
+- **Two-step sign-in** (optional per admin, ADR-0018): authenticator-app codes or single-use
+  recovery codes; the session is only created after the second step.
 - **Bootstrap**: `/setup` works only while no owner exists _and_ the request presents
   `GALLERYKIT_BOOTSTRAP_SECRET` (constant-time compare). Creating the owner and closing setup
   happen in one transaction guarded by a unique constraint. No public registration exists;

@@ -3,15 +3,45 @@
 import { redirect } from "next/navigation";
 import { acceptInvite, login, logout } from "@/server/services/auth";
 import { runAction } from "@/web/action";
-import { adminCookieName, clearCookie, getCookie, setCookie } from "@/web/cookies";
+import { completeSecondStep } from "@/server/services/two-factor";
+import {
+  adminCookieName,
+  challengeCookieName,
+  clearCookie,
+  getCookie,
+  setCookie,
+} from "@/web/cookies";
 import { requestContext } from "@/web/request";
 
 export async function loginAction(_: unknown, form: FormData) {
   const result = await runAction(async () => {
-    const session = await login(
+    const outcome = await login(
       { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") },
       await requestContext(),
     );
+    if (outcome.secondStep) {
+      await setCookie(
+        challengeCookieName(),
+        outcome.secondStep.token,
+        outcome.secondStep.expiresAt,
+      );
+      return "second-step" as const;
+    }
+    await setCookie(adminCookieName(), outcome.token, outcome.expiresAt);
+    return "signed-in" as const;
+  });
+  if (result.ok) redirect(result.data === "second-step" ? "/admin/login/verify" : "/admin");
+  return result;
+}
+
+export async function verifySecondStepAction(_: unknown, form: FormData) {
+  const result = await runAction(async () => {
+    const session = await completeSecondStep(
+      await getCookie(challengeCookieName()),
+      String(form.get("code") ?? ""),
+      await requestContext(),
+    );
+    await clearCookie(challengeCookieName());
     await setCookie(adminCookieName(), session.token, session.expiresAt);
   });
   if (result.ok) redirect("/admin");

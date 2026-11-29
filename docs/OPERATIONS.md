@@ -61,11 +61,12 @@ Test a restore at least once before you need it.
 
 ## Routine tasks
 
-| Task                     | How                                                                                                                                                                                  |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Forgotten owner password | `pnpm gk:reset-password owner@example.com` on the server (Docker: `docker compose exec web node --conditions=react-server --import tsx scripts/reset-password.ts owner@example.com`) |
-| Remove an assistant      | Settings → People with access → Remove access (their sessions end immediately)                                                                                                       |
-| A client lost their link | Gallery → Sharing → **New link** (old link stops working; picks are kept)                                                                                                            |
-| Photos stuck "Preparing" | System page → Photo processing; start the worker, then **Retry** failed photos                                                                                                       |
-| Rotate `SESSION_SECRET`  | Change it and restart. Admins stay signed in (sessions are in the database); existing order receipt links stop working                                                               |
-| Free storage             | Deleted photos are removed permanently 30 days after deletion by the hourly cleanup job                                                                                              |
+| Task                          | How                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lost phone (two-step sign-in) | Sign in with a recovery code, or run the password reset below — it also turns two-step sign-in off                                                                                                       |
+| Forgotten owner password      | `pnpm gk:reset-password owner@example.com` on the server (Docker: `docker compose exec web node --conditions=react-server --import tsx scripts/reset-password.ts owner@example.com`)                     |
+| Remove an assistant           | Settings → People with access → Remove access (their sessions end immediately)                                                                                                                           |
+| A client lost their link      | Gallery → Sharing → **New link** (old link stops working; picks are kept)                                                                                                                                |
+| Photos stuck "Preparing"      | System page → Photo processing; start the worker, then **Retry** failed photos                                                                                                                           |
+| Rotate `SESSION_SECRET`       | Change it and restart. Admins stay signed in (sessions are in the database); existing order receipt links stop working, and admins with two-step sign-in must use a recovery code (or the reset command) |
+| Free storage                  | Deleted photos are removed permanently 30 days after deletion by the hourly cleanup job                                                                                                                  |

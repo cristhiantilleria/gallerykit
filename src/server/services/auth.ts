@@ -107,7 +107,7 @@ export async function setupOwner(
 
 /* Sessions -------------------------------------------------------------------------------- */
 
-async function createSession(userId: string, ctx: RequestContext): Promise<NewSession> {
+export async function createSession(userId: string, ctx: RequestContext): Promise<NewSession> {
   const token = randomToken();
   const now = Date.now();
   const expiresAt = new Date(now + SESSION_ABSOLUTE_MS);
@@ -168,10 +168,15 @@ export const loginInput = z.object({
   password: z.string().min(1, "Enter your password.").max(200),
 });
 
+/** Either signed in, or the password was right and an authenticator code is still needed. */
+export type LoginResult =
+  | (NewSession & { secondStep?: undefined })
+  | { secondStep: { token: string; expiresAt: Date }; token?: undefined };
+
 export async function login(
   raw: z.input<typeof loginInput>,
   ctx: RequestContext,
-): Promise<NewSession> {
+): Promise<LoginResult> {
   const input = parse(loginInput, raw);
   await rateLimit(`login:ip:${ctx.ip ?? "unknown"}`, LIMITS.login);
   await rateLimit(`login:email:${input.email}`, LIMITS.loginEmail);
@@ -190,6 +195,9 @@ export async function login(
     await audit(system, "login.failed", { kind: "admin_user", id: user.id });
     throw fail();
   }
+  if (user.totpEnabledAt) {
+    return { secondStep: await createLoginChallenge(user.id) };
+  }
   await db()
     .update(t.adminUsers)
     .set({ lastLoginAt: new Date() })
@@ -200,6 +208,17 @@ export async function login(
     "login.succeeded",
   );
   return session;
+}
+
+const CHALLENGE_TTL_MS = 5 * 60 * 1000;
+
+async function createLoginChallenge(userId: string) {
+  const token = randomToken();
+  const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS);
+  await db()
+    .insert(t.adminLoginChallenges)
+    .values({ id: uuidv7(), tokenHash: hashToken(token), userId, expiresAt });
+  return { token, expiresAt };
 }
 
 export async function logout(token: string | undefined) {
@@ -403,7 +422,15 @@ export async function resetPasswordFromCli(emailAddress: string, newPassword: st
   const passwordHash = await hashPassword(newPassword);
   const [user] = await db()
     .update(t.adminUsers)
-    .set({ passwordHash, disabledAt: null, updatedAt: new Date() })
+    .set({
+      passwordHash,
+      disabledAt: null,
+      totpSecretSealed: null,
+      totpPendingSealed: null,
+      totpEnabledAt: null,
+      totpLastCounter: null,
+      updatedAt: new Date(),
+    })
     .where(sql`lower(${t.adminUsers.email}) = ${normalized}`)
     .returning({ id: t.adminUsers.id });
   if (!user) throw new AppError("not_found", `No admin with email ${normalized}.`);

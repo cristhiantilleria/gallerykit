@@ -6,6 +6,10 @@ All notable changes are documented here. GalleryKit follows [Semantic Versioning
 
 ### Added
 
+- Two-step sign-in for admins (authenticator app codes + recovery codes).
+- Photographer replies to client comments.
+- `pnpm gk:doctor` integration checker and a bucket CORS health check.
+
 - First-run setup protected by a bootstrap secret; owner and invited assistant accounts.
 - Galleries with sections, cover, captions and alt text, hide/restrict photos, archive/delete.
 - Direct-to-storage multipart uploads with progress, pause, cancel, retry and resume.

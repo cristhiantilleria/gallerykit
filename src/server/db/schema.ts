@@ -112,6 +112,13 @@ export const adminUsers = pgTable(
     role: text("role", { enum: ADMIN_ROLES }).notNull(),
     disabledAt: ts("disabled_at"),
     lastLoginAt: ts("last_login_at"),
+    /** Two-step sign-in: TOTP seed sealed with a key derived from SESSION_SECRET. */
+    totpSecretSealed: text("totp_secret_sealed"),
+    /** Seed shown during set-up, before the first code confirms it. */
+    totpPendingSealed: text("totp_pending_sealed"),
+    totpEnabledAt: ts("totp_enabled_at"),
+    /** Last accepted time-step, so a code can't be used twice. */
+    totpLastCounter: bigint("totp_last_counter", { mode: "number" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -135,6 +142,33 @@ export const adminInvites = pgTable("admin_invites", {
   expiresAt: ts("expires_at").notNull(),
   acceptedAt: ts("accepted_at"),
   revokedAt: ts("revoked_at"),
+  createdAt: createdAt(),
+});
+
+export const adminRecoveryCodes = pgTable(
+  "admin_recovery_codes",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => adminUsers.id, { onDelete: "cascade" }),
+    codeHash: bytea("code_hash").notNull().unique(),
+    usedAt: ts("used_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("admin_recovery_codes_user").on(t.userId)],
+);
+
+/** A password was correct; the second step is still pending. Short-lived. */
+export const adminLoginChallenges = pgTable("admin_login_challenges", {
+  id: uuid("id").primaryKey(),
+  tokenHash: bytea("token_hash").notNull().unique(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => adminUsers.id, { onDelete: "cascade" }),
+  attempts: integer("attempts").notNull().default(0),
+  expiresAt: ts("expires_at").notNull(),
+  usedAt: ts("used_at"),
   createdAt: createdAt(),
 });
 
