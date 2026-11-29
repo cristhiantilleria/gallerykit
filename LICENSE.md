@@ -2,7 +2,7 @@
 
 Version 1.0 · Effective 2026-11-29
 
-Copyright (c) 2026 [Company legal name] ("Licensor"). All rights reserved.
+Copyright (c) 2026 Lumen Labs LLC ("Licensor"). All rights reserved.
 
 By installing or using GalleryKit (the "Software"), you ("Licensee") agree to these terms.
 
