@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-29 — Purchase receipt email verified
+
+Second Stripe test purchase (4242 card) with SMTP configured: order fulfilled by the webhook,
+receipt email job sent through the Mailtrap sandbox (job succeeded with SMTP configured), the
+email's link matches the receipt page, and the purchased file downloads from R2. The earlier
+receipt (before SMTP was set up) had been skipped silently, as designed.
+
+Notes: Stripe CLI 1.55 needs `--events …` (or `--all-snapshot`) with `stripe listen`; docs updated.
+Stripe Checkout still shows the account's public business name; set it under Settings → Business →
+Public details.
+
 ## 2026-11-29 — Product decisions implemented
 
 - Decisions recorded in PRODUCT.md (license editions, watermarks, HEIC, PIN identity, tax later).

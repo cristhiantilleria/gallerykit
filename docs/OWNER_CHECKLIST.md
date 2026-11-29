@@ -60,7 +60,7 @@ It never prints secrets. It tells you exactly what's wrong if something isn't se
 4. Start forwarding webhooks to your local GalleryKit (leave this running in its own terminal):
 
    ```bash
-   stripe listen --forward-to localhost:3000/api/webhooks/stripe
+   stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.expired,charge.refunded --forward-to localhost:3000/api/webhooks/stripe
    ```
 
    It prints a signing secret starting with `whsec_`.
