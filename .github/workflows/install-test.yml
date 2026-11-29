@@ -11,8 +11,17 @@ on:
       upgrade_from:
         description: "Optional: install this older tag first, then ./gk upgrade to 'version'"
         required: false
-  release:
-    types: [published]
+  # Called by the Release workflow after publishing (releases made by a workflow can't trigger
+  # other workflows through the "release" event).
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      upgrade_from:
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -22,8 +31,8 @@ jobs:
   install:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.inputs.version || github.event.release.tag_name }}
-      FROM_TAG: ${{ github.event.inputs.upgrade_from }}
+      TAG: ${{ inputs.version }}
+      FROM_TAG: ${{ inputs.upgrade_from }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4

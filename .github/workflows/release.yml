@@ -81,3 +81,9 @@ jobs:
           v="${{ steps.meta.outputs.version }}"
           flags=""; case "$v" in *-*) flags="--prerelease" ;; esac
           gh release create "$GITHUB_REF_NAME" "gallerykit-deploy-$v.tar.gz" --title "GalleryKit $v" --notes-file notes.md $flags
+
+  install-test:
+    needs: publish
+    uses: ./.github/workflows/install-test.yml
+    with:
+      version: ${{ github.ref_name }}
