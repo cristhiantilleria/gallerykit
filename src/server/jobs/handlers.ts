@@ -1,6 +1,7 @@
 import "server-only";
 import { renderTemplate, sendEmail } from "@/integrations/email";
-import { markPhotoFailed, processPhoto } from "../media/process";
+import { markPhotoFailed, processPhoto, watermarkPhoto } from "../media/process";
+import { watermarkGallery } from "../services/galleries";
 import { buildArchivePart, markArchivePartFailed } from "../services/downloads";
 import { getSettings } from "../settings";
 import { runCleanup } from "./cleanup";
@@ -15,6 +16,12 @@ export const handlers: Record<string, Handler> = {
   "photo.process": {
     run: (p) => processPhoto(String(p.photoId)),
     onDead: (p, error) => markPhotoFailed(String(p.photoId), `Processing failed: ${error}`),
+  },
+  "photo.watermark": {
+    run: (p) => watermarkPhoto(String(p.photoId)),
+  },
+  "gallery.watermark": {
+    run: (p) => watermarkGallery(String(p.galleryId)),
   },
   "archive.part": {
     run: (p) => buildArchivePart(String(p.archiveId), Number(p.partNumber)),

@@ -39,6 +39,22 @@ export type ModuleFlags = {
   api: boolean;
 };
 
+export type WatermarkStyle = {
+  /** Text to stamp; null uses the studio name. Ignored when useLogo is true and a logo exists. */
+  text: string | null;
+  useLogo: boolean;
+  position: "tiled" | "center" | "corner";
+  /** 0.1–0.8 */
+  opacity: number;
+};
+
+export const DEFAULT_WATERMARK: WatermarkStyle = {
+  text: null,
+  useLogo: false,
+  position: "tiled",
+  opacity: 0.35,
+};
+
 export type BrandTokens = {
   accent?: string;
   fontPairing?: string;
@@ -72,6 +88,7 @@ export const settings = pgTable(
     defaultTheme: text("default_theme").notNull().default("monograph"),
     brandTokens: jsonb("brand_tokens").$type<BrandTokens>().notNull().default({}),
     showCredit: boolean("show_credit").notNull().default(false),
+    watermark: jsonb("watermark").$type<WatermarkStyle>().notNull().default(DEFAULT_WATERMARK),
     modules: jsonb("modules")
       .$type<ModuleFlags>()
       .notNull()
@@ -212,6 +229,8 @@ export const galleries = pgTable(
     themeOptions: jsonb("theme_options").$type<Record<string, string>>().notNull().default({}),
     coverPhotoId: uuid("cover_photo_id"),
     downloadPolicy: text("download_policy", { enum: DOWNLOAD_POLICIES }).notNull().default("web"),
+    /** Burn the studio watermark into the previews clients see (downloads stay clean). */
+    watermark: boolean("watermark").notNull().default(false),
     expiresAt: ts("expires_at"),
     contentVersion: integer("content_version").notNull().default(1),
     deletedAt: ts("deleted_at"),
@@ -272,7 +291,18 @@ export const photos = pgTable(
   ],
 );
 
-export const VARIANT_KINDS = ["thumb", "w1024", "w1600", "w2400", "social", "download"] as const;
+export const VARIANT_KINDS = [
+  "thumb",
+  "w1024",
+  "w1600",
+  "w2400",
+  "social",
+  "download",
+  "wm_thumb",
+  "wm_w1024",
+  "wm_w1600",
+  "wm_w2400",
+] as const;
 export type VariantKind = (typeof VARIANT_KINDS)[number];
 
 export const photoVariants = pgTable(

@@ -3,7 +3,7 @@ import { emailConfigured } from "@/integrations/email";
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { isUuid } from "@/server/ids";
-import { getGalleryForEditor } from "@/server/services/galleries";
+import { getGalleryForEditor, watermarkPending } from "@/server/services/galleries";
 import { listSharing } from "@/server/services/sharing";
 import { GalleryEditor } from "@/ui/admin/gallery-editor";
 import { requireAdminPage } from "@/web/actor";
@@ -34,6 +34,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
         theme: g.theme,
         themeOptions: g.themeOptions,
         downloadPolicy: g.downloadPolicy,
+        watermark: g.watermark,
         expiresAt: g.expiresAt ? g.expiresAt.toISOString().slice(0, 10) : null,
         coverPhotoId: g.coverPhotoId,
       }}
@@ -43,6 +44,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ id: st
       appUrl={env().APP_URL}
       emailEnabled={emailConfigured()}
       demo={env().DEMO_MODE}
+      watermarkPending={g.watermark ? await watermarkPending(g.id) : 0}
     />
   );
 }

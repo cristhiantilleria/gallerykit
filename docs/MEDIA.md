@@ -69,6 +69,21 @@ timeout. In tick mode, one job at a time with the remaining time budget checked 
 Larger files (24–45 MP) on a 2-vCPU VPS are still an unverified estimate of ~2–4 s each → a
 1,000-photo wedding in roughly 20–60 min at concurrency 2.
 
+## Watermarked previews
+
+Galleries with **Watermark previews** on get a second preview set (`wm_thumb`, `wm_w1024`,
+`wm_w1600`, `wm_w2400`) rendered from the original with the studio's style (text or logo; tiled,
+centre or corner; opacity) composited by sharp. Keys include a hash of the style, so a style change
+produces new objects (old ones are deleted) and never serves a stale cached image.
+
+- Clients of a watermarked gallery only ever receive `wm_*` URLs. A photo whose watermarked
+  versions aren't rendered yet has **no image** rather than a clean fallback.
+- Downloads permitted by the gallery/link and purchased downloads are delivered clean.
+- Link previews (Open Graph) omit the cover image for watermarked galleries.
+- Turning watermarks on queues `gallery.watermark`, which queues `photo.watermark` per photo;
+  changing the style in Settings re-queues every watermarked gallery. The editor shows progress.
+- Text is rendered with librsvg; the Docker image installs DejaVu fonts so text renders on Linux.
+
 ## Orphaned-file cleanup (`maintenance.cleanup`, hourly)
 
 - Abort multipart uploads with no `uploads` row or expired rows (`ListMultipartUploads`).

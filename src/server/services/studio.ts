@@ -1,5 +1,6 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
+import { requeue } from "../jobs/queue";
 import sharp, { type OutputInfo } from "sharp";
 import { z } from "zod";
 import { keys, storage } from "@/integrations/storage";
@@ -80,6 +81,39 @@ export const modulesInput = z.object({
     .regex(/^[a-z]{3}$/)
     .default("usd"),
 });
+
+export const watermarkInput = z.object({
+  text: z
+    .string()
+    .trim()
+    .max(60)
+    .optional()
+    .transform((v) => v || null),
+  useLogo: z.boolean().default(false),
+  position: z.enum(["tiled", "center", "corner"]),
+  opacity: z.coerce.number().min(0.1).max(0.8),
+});
+
+/** Changing the style re-renders watermarked previews in every gallery that uses them. */
+export async function updateWatermark(actor: Actor, raw: z.input<typeof watermarkInput>) {
+  requireAdmin(actor);
+  assertNotDemo();
+  const input = parse(watermarkInput, raw);
+  const s = await getSettings();
+  if (input.useLogo && !s.logoAssetId)
+    throw invalid("Upload a logo first, or use text.", { useLogo: "No logo yet" });
+  await db()
+    .update(t.settings)
+    .set({ watermark: input, updatedAt: new Date() })
+    .where(eq(t.settings.id, 1));
+  const marked = await db()
+    .select({ id: t.galleries.id })
+    .from(t.galleries)
+    .where(and(eq(t.galleries.watermark, true), isNull(t.galleries.deletedAt)));
+  for (const g of marked)
+    await requeue("gallery.watermark", { galleryId: g.id }, `gallery:${g.id}:watermark`);
+  await audit(actor, "settings.watermark_updated", undefined, { galleries: marked.length });
+}
 
 /** Owner-only (ADR-0014). Disabling a module never deletes its data. */
 export async function updateModules(actor: Actor, raw: z.input<typeof modulesInput>) {

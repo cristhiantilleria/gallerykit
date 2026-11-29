@@ -15,9 +15,14 @@ export type PhotoImage = {
   placeholder: string | null;
 };
 
-/** Signs preview URLs for many photos at once. Caller must have checked authorization. */
+/**
+ * Signs preview URLs for many photos at once. Caller must have checked authorization.
+ * With `watermark`, only watermarked previews are used: a photo whose watermarked versions aren't
+ * ready yet gets no image at all, never a clean fallback.
+ */
 export async function previewUrls(
   photos: { id: string; width: number | null; height: number | null; placeholder: string | null }[],
+  opts: { watermark?: boolean } = {},
 ): Promise<Map<string, PhotoImage>> {
   const out = new Map<string, PhotoImage>();
   if (!photos.length) return out;
@@ -38,13 +43,14 @@ export async function previewUrls(
     s.signedGetUrl(key, { ...win, cacheControl: "private, max-age=3600" });
   await Promise.all(
     photos.map(async (p) => {
+      const prefix = opts.watermark ? "wm_" : "";
       const vs = (byPhoto.get(p.id) ?? [])
-        .filter((v) => v.format === "webp")
+        .filter((v) => v.format === "webp" && v.kind.startsWith("wm_") === Boolean(opts.watermark))
         .sort((a, b) => a.width - b.width);
       if (!vs.length) return;
       const signed = await Promise.all(vs.map(async (v) => ({ v, url: await sign(v.storageKey) })));
-      const thumb = signed.find((x) => x.v.kind === "thumb") ?? signed[0]!;
-      const large = signed.find((x) => x.v.kind === "w1600") ?? signed[signed.length - 1]!;
+      const thumb = signed.find((x) => x.v.kind === `${prefix}thumb`) ?? signed[0]!;
+      const large = signed.find((x) => x.v.kind === `${prefix}w1600`) ?? signed[signed.length - 1]!;
       out.set(p.id, {
         src: large.url,
         srcSet: signed.map((x) => `${x.url} ${x.v.width}w`).join(", "),

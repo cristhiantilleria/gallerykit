@@ -58,6 +58,7 @@ export type EditorGallery = {
   theme: string;
   themeOptions: Record<string, string>;
   downloadPolicy: string;
+  watermark: boolean;
   expiresAt: string | null;
   coverPhotoId: string | null;
 };
@@ -70,6 +71,8 @@ type Props = {
   appUrl: string;
   emailEnabled: boolean;
   demo: boolean;
+  /** Ready photos still waiting for watermarked previews (galleries with watermarks on). */
+  watermarkPending: number;
 };
 
 const GRID_PAGE = 240;
@@ -97,6 +100,7 @@ export function GalleryEditor({
   appUrl,
   emailEnabled,
   demo,
+  watermarkPending,
 }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -122,10 +126,10 @@ export function GalleryEditor({
     (p) => p.status === "pending" || p.status === "processing",
   ).length;
   useEffect(() => {
-    if (!processing) return;
+    if (!processing && !watermarkPending) return;
     const id = setInterval(refresh, 3000);
     return () => clearInterval(id);
-  }, [processing, refresh]);
+  }, [processing, watermarkPending, refresh]);
 
   const visible = useMemo(
     () => (section === "all" ? photos : photos.filter((p) => p.sectionId === section)),
@@ -331,6 +335,12 @@ export function GalleryEditor({
         </div>
       )}
       <UploadPanel u={uploader} />
+      {watermarkPending > 0 && (
+        <div className="banner" role="status">
+          Adding your watermark to {watermarkPending} photo{watermarkPending === 1 ? "" : "s"}…
+          Clients see them as soon as each is ready.
+        </div>
+      )}
       {processing > 0 && !uploader.summary.active && (
         <div className="banner" role="status">
           Preparing {processing} photo{processing === 1 ? "" : "s"}… They&apos;ll appear here as
@@ -904,6 +914,12 @@ function GallerySettings({
             { value: "original", label: "Full resolution" },
           ]}
         />
+        <input type="hidden" name="watermarkField" value="1" />
+        <label className="check">
+          <input type="checkbox" name="watermark" defaultChecked={gallery.watermark} /> Watermark
+          previews
+          <span className="muted">(style is set in Settings)</span>
+        </label>
         <Field
           name="expiresAt"
           label="Gallery closes on (optional)"

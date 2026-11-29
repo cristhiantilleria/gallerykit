@@ -1,0 +1,2 @@
+ALTER TABLE "galleries" ADD COLUMN "watermark" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "settings" ADD COLUMN "watermark" jsonb DEFAULT '{"text":null,"useLogo":false,"position":"tiled","opacity":0.35}'::jsonb NOT NULL;

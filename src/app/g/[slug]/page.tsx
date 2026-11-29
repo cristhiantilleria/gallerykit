@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // Only public galleries reveal their title and cover to link previews.
   if (gallery.visibility !== "public" || gallery.status !== "published")
     return { title: s.studioName, icons, robots: { index: false, follow: false } };
-  const image = gallery.coverPhotoId ? await socialImageUrl(gallery.coverPhotoId) : null;
+  // Never share an unwatermarked image in link previews of a watermarked gallery.
+  const image =
+    gallery.coverPhotoId && !gallery.watermark ? await socialImageUrl(gallery.coverPhotoId) : null;
   return {
     title: `${gallery.title} — ${s.studioName}`,
     icons,

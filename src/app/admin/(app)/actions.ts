@@ -16,6 +16,7 @@ import {
   removeBrandAsset,
   updateBranding,
   updateModules,
+  updateWatermark,
   uploadBrandAsset,
 } from "@/server/services/studio";
 import { reopenProofingSession } from "@/server/services/sharing";
@@ -74,6 +75,7 @@ export async function updateGalleryAction(galleryId: string, _: unknown, form: F
       theme: str(form, "theme") as "monograph" | "darkroom" | "plain" | undefined,
       themeOptions: str(form, "layout") ? { layout: str(form, "layout")! } : undefined,
       downloadPolicy: str(form, "downloadPolicy") as "none" | "web" | "original" | undefined,
+      watermark: form.has("watermarkField") ? form.get("watermark") === "on" : undefined,
       expiresAt:
         expires === undefined
           ? undefined
@@ -279,6 +281,18 @@ export async function brandingAction(_: unknown, form: FormData) {
     });
     revalidatePath("/admin", "layout");
   }, "Saved");
+}
+
+export async function watermarkAction(_: unknown, form: FormData) {
+  return runAction(async () => {
+    await updateWatermark(await admin(), {
+      text: str(form, "text"),
+      useLogo: form.get("useLogo") === "on",
+      position: (str(form, "position") ?? "tiled") as "tiled",
+      opacity: Number(str(form, "opacity") ?? 0.35),
+    });
+    revalidatePath("/admin/settings");
+  }, "Saved. Galleries with watermarks are being updated.");
 }
 
 export async function brandAssetAction(kind: "logo" | "favicon", _: unknown, form: FormData) {

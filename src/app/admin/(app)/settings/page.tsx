@@ -7,7 +7,13 @@ import { FONT_PAIRINGS, THEMES, THEME_IDS } from "@/shared/themes";
 import { AdminList, InviteForm } from "@/ui/admin/settings-forms";
 import { ActionForm, Field, FormMessage, SubmitButton } from "@/ui/forms";
 import { requireAdminPage } from "@/web/actor";
-import { brandAssetAction, brandingAction, changePasswordAction, modulesAction } from "../actions";
+import {
+  brandAssetAction,
+  brandingAction,
+  changePasswordAction,
+  modulesAction,
+  watermarkAction,
+} from "../actions";
 
 export const metadata = { title: "Settings" };
 
@@ -148,6 +154,68 @@ export default async function SettingsPage() {
             <SubmitButton variant="secondary">Upload icon</SubmitButton>
           </ActionForm>
         </div>
+      </section>
+
+      <section className="panel" aria-labelledby="wm-h">
+        <h2 id="wm-h">Watermark</h2>
+        <p className="panel-desc">
+          Stamped on the previews clients see in galleries where you turn it on. Downloads you
+          allow, and photos clients buy, stay clean.
+        </p>
+        <img
+          src={`/admin/watermark-preview?v=${s.updatedAt.getTime()}`}
+          alt="Example photo with your watermark"
+          style={{
+            width: "100%",
+            maxWidth: 450,
+            marginBottom: "var(--space-4)",
+            background: "var(--color-photo-matte)",
+          }}
+        />
+        <ActionForm action={watermarkAction}>
+          <FormMessage />
+          <Field
+            name="text"
+            label="Text"
+            defaultValue={s.watermark.text}
+            placeholder={s.studioName}
+            hint="Leave empty to use your studio name."
+            maxLength={60}
+          />
+          <label className="check">
+            <input
+              type="checkbox"
+              name="useLogo"
+              defaultChecked={s.watermark.useLogo}
+              disabled={!s.logoAssetId}
+            />{" "}
+            Use my logo instead of text
+            {!s.logoAssetId && <span className="muted"> (upload a logo first)</span>}
+          </label>
+          <div className="grid-2">
+            <Field
+              name="position"
+              label="Placement"
+              defaultValue={s.watermark.position}
+              options={[
+                { value: "tiled", label: "Repeated across the photo (hardest to crop out)" },
+                { value: "center", label: "Once, in the middle" },
+                { value: "corner", label: "Small, bottom-right corner" },
+              ]}
+            />
+            <Field
+              name="opacity"
+              label="Strength"
+              defaultValue={String(s.watermark.opacity)}
+              options={[
+                { value: "0.2", label: "Subtle" },
+                { value: "0.35", label: "Medium" },
+                { value: "0.55", label: "Strong" },
+              ]}
+            />
+          </div>
+          <SubmitButton variant="secondary">Save watermark</SubmitButton>
+        </ActionForm>
       </section>
 
       <section className="panel" aria-labelledby="sell-h">

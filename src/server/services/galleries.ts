@@ -223,6 +223,7 @@ export const updateGalleryInput = z.object({
   theme: z.enum(THEME_IDS).optional(),
   themeOptions: z.record(z.string(), z.string().max(40)).optional(),
   downloadPolicy: z.enum(DOWNLOAD_POLICIES).optional(),
+  watermark: z.boolean().optional(),
   expiresAt: z.coerce.date().nullable().optional(),
   coverPhotoId: z.uuid().nullable().optional(),
 });
@@ -265,6 +266,8 @@ export async function updateGallery(
       ...(archiveRelevant ? { contentVersion: sql`${t.galleries.contentVersion} + 1` } : {}),
     })
     .where(eq(t.galleries.id, id));
+  if (input.watermark)
+    await requeue("gallery.watermark", { galleryId: id }, `gallery:${id}:watermark`);
   await audit(actor, "gallery.updated", { kind: "gallery", id }, { fields: Object.keys(input) });
   return getGallery(id);
 }
@@ -552,4 +555,44 @@ export async function galleryCounts(galleryId: string) {
     .from(t.photos)
     .where(and(eq(t.photos.galleryId, galleryId), isNull(t.photos.deletedAt)));
   return row?.total ?? 0;
+}
+
+/**
+ * gallery.watermark job: queue watermarking for every ready photo of a gallery that has it on.
+ * Re-running is safe; each photo job is keyed and re-queued only once finished.
+ */
+export async function watermarkGallery(galleryId: string) {
+  const [g] = await db()
+    .select({ watermark: t.galleries.watermark })
+    .from(t.galleries)
+    .where(eq(t.galleries.id, galleryId));
+  if (!g?.watermark) return;
+  const ready = await db()
+    .select({ id: t.photos.id })
+    .from(t.photos)
+    .where(
+      and(
+        eq(t.photos.galleryId, galleryId),
+        eq(t.photos.status, "ready"),
+        isNull(t.photos.deletedAt),
+      ),
+    );
+  for (const p of ready)
+    await requeue("photo.watermark", { photoId: p.id }, `photo:${p.id}:watermark`);
+}
+
+/** Watermarking progress for the editor: ready photos still missing watermarked previews. */
+export async function watermarkPending(galleryId: string): Promise<number> {
+  const [row] = await db()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(t.photos)
+    .where(
+      and(
+        eq(t.photos.galleryId, galleryId),
+        eq(t.photos.status, "ready"),
+        isNull(t.photos.deletedAt),
+        sql`not exists (select 1 from ${t.photoVariants} v where v.photo_id = ${t.photos.id} and v.kind = 'wm_w1600')`,
+      ),
+    );
+  return row?.n ?? 0;
 }

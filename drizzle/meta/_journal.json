@@ -15,6 +15,13 @@
       "when": 1795919765948,
       "tag": "0001_two_step_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795925987871,
+      "tag": "0002_watermarks",
+      "breakpoints": true
     }
   ]
 }

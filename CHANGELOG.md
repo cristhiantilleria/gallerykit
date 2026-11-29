@@ -6,6 +6,8 @@ All notable changes are documented here. GalleryKit follows [Semantic Versioning
 
 ### Added
 
+- Watermarked previews per gallery (text or logo, tiled/centre/corner, strength), with a live
+  preview in Settings; downloads and purchases stay clean.
 - Two-step sign-in for admins (authenticator app codes + recovery codes).
 - Photographer replies to client comments.
 - `pnpm gk:doctor` integration checker and a bucket CORS health check.

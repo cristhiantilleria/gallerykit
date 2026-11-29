@@ -68,7 +68,9 @@ export async function viewGallery(actor: Actor, slug: string) {
   ]);
   // Sign URLs only for the first screenfuls; the client asks for more as the visitor scrolls,
   // which keeps the HTML small for galleries with thousands of photos.
-  const images = await previewUrls(photos.slice(0, INITIAL_IMAGES));
+  const images = await previewUrls(photos.slice(0, INITIAL_IMAGES), {
+    watermark: gallery.watermark,
+  });
   const grant = proofingGrant(actor);
   const favorites = grant
     ? (
@@ -162,7 +164,7 @@ export async function moreImages(actor: Actor, galleryId: string, ids: string[])
     })
     .from(t.photos)
     .where(and(visiblePhotosWhere(actor, gallery.id), inArray(t.photos.id, valid)));
-  return Object.fromEntries(await previewUrls(rows));
+  return Object.fromEntries(await previewUrls(rows, { watermark: gallery.watermark }));
 }
 
 /* Proofing: favorites, comments, submit --------------------------------------------------- */
