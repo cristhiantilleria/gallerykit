@@ -152,7 +152,9 @@ and delete, and that the CORS rule allows uploads from `APP_URL`.
 2. Developers → Webhooks → Add endpoint: `https://gallery.example.com/api/webhooks/stripe`, events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.expired`, `charge.refunded`. Copy the signing secret → `STRIPE_WEBHOOK_SECRET`.
-3. Restart, then in **Settings → Selling** turn selling on and choose the currency, and add products
+3. In Stripe → Settings → Business → **Public details**, set the business name clients should see
+   at checkout (the studio's name).
+4. Restart, then in **Settings → Selling** turn selling on and choose the currency, and add products
    under **Orders**. Money goes to the photographer's own Stripe account.
 
 ## Optional: email

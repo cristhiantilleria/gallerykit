@@ -2,6 +2,33 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-11-28 — End-to-end verification with real services
+
+The product owner's assistant connected a Cloudflare R2 bucket (`gallerykit-test`, private, CORS
+for `http://localhost:3000`, object read/write token scoped to the bucket) and Stripe test mode.
+`pnpm gk:doctor` passed all required checks (the CORS check warns because the scoped token can't
+read bucket settings; the browser upload below proves the rule works).
+
+**Verified in the browser against R2 and Stripe (test mode)**
+
+- Direct browser → R2 multipart uploads (CORS), including a 9.4 MB file in 2 parts; 5/5 uploaded.
+- Processing reading originals from and writing variants to R2; thumbnails served via signed
+  R2 URLs under the CSP.
+- Client link: web-size download from R2 (allowed), full-resolution refused (403).
+- "Download all": ZIP streamed into R2 by the job runner and downloaded (valid ZIP, all files).
+- Stripe Checkout (sandbox) shows server-side product name and price; paid with Stripe's test
+  card → redirected to the receipt page; `checkout.session.completed` delivered via
+  `stripe listen`, signature verified, order fulfilled; the 9.4 MB original downloaded from R2
+  through the purchase grant.
+- Refund (Stripe sandbox) → `charge.refunded` delivered → order marked refunded and download
+  access revoked.
+
+**Notes**
+
+- Stripe Checkout shows the Stripe account's business name; photographers set it in Stripe
+  (Settings → Business → Public details).
+- Demo photos stored on local disk were copied into the test bucket so the demo still works.
+
 ## 2026-11-28 — Post-MVP hardening (round 2)
 
 **Changed**
@@ -92,8 +119,6 @@ photographers use); "obvious and easy" made the top design principle.
 
 - The full Docker Compose stack with Caddy and real HTTPS on a server (the image itself is now
   built and booted in CI; see the hardening round 1 entry).
-- A real S3-compatible bucket (R2/B2/S3), including CORS — only the local driver was exercised.
-- Stripe Checkout session creation against Stripe's API (webhook path is tested; checkout isn't).
 - SMTP delivery. Vercel deployment and tick-mode throughput.
 - Large originals (24–45 MP, 100 MB) and galleries of thousands of photos.
 - Safari/Firefox, real touch devices, and a manual screen-reader pass.
