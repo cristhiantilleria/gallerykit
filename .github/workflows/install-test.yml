@@ -84,8 +84,13 @@ jobs:
       - name: Backup and restore
         working-directory: /opt/gallerykit
         run: |
+          test -f /etc/cron.d/gallerykit-backup && grep -q "gk backup" /etc/cron.d/gallerykit-backup
+          # Run the scheduled command exactly as cron would.
+          sudo sh -c "$(grep 'gk backup' /etc/cron.d/gallerykit-backup | cut -d' ' -f7-)"
+          for i in $(seq 1 16); do sudo KEEP_BACKUPS=3 ./gk backup > /dev/null; sleep 1; done
+          test "$(sudo find backups -name 'gallerykit-*.dump' | wc -l)" -eq 3
           sudo ./gk backup
-          file="$(ls -t backups/*.dump | head -1)"
+          file="$(sudo ls -t backups/*.dump | head -1)"
           test -s "$file"
           echo RESTORE | sudo ./gk restore "$file"
           curl -fsSk https://localhost/api/health

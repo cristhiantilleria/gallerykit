@@ -123,6 +123,14 @@ describe("commerce module", () => {
     expect(receipt?.order.customerEmail).toBe("buyer@example.com");
     const emails = await db().select().from(t.jobs).where(eq(t.jobs.type, "email.send"));
     expect(emails.filter((j) => j.idempotencyKey === `receipt:${orderId}`)).toHaveLength(1);
+    // The photographer (settings contact email from setup) hears about the sale exactly once.
+    const notices = emails.filter((j) => j.idempotencyKey === `sale-notice:${orderId}`);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]!.payload).toMatchObject({
+      template: "sale_made",
+      to: "owner@example.com",
+      data: { total: "$99.00", buyer: "buyer@example.com" },
+    });
   });
 
   it("revokes downloads when the charge is refunded", async () => {

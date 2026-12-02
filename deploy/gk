@@ -34,6 +34,10 @@ backup() {
   file="backups/gallerykit-$(date +%Y%m%d-%H%M%S)-v$(envget GALLERYKIT_VERSION).dump"
   dc exec -T db pg_dump -U gallerykit -Fc gallerykit > "$file"
   [ -s "$file" ] || fail "Backup is empty: $file"
+  # Keep the newest KEEP_BACKUPS database backups (default 14).
+  local keep="${KEEP_BACKUPS:-14}" old
+  old="$(find backups -maxdepth 1 -name 'gallerykit-*.dump' | sort -r | tail -n +"$((keep + 1))")"
+  if [ -n "$old" ]; then printf '%s\n' "$old" | xargs rm -f; fi
   echo "$file"
 }
 
@@ -50,6 +54,18 @@ case "${1:-help}" in
     ;;
   wait-healthy)
     wait_healthy
+    ;;
+  install-backup-schedule)
+    [ "$(id -u)" -eq 0 ] || fail "Run as root."
+    [ -d /etc/cron.d ] || fail "cron isn't installed (apt-get install cron)."
+    here="$(pwd)"
+    cat > /etc/cron.d/gallerykit-backup <<CRON
+# GalleryKit: nightly database backup (keeps the newest 14). Installed by ./gk install-backup-schedule
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * root cd $here && ./gk backup >> backups/backup.log 2>&1
+CRON
+    chmod 644 /etc/cron.d/gallerykit-backup
+    say "Nightly backup scheduled for 03:30 (server time) → $here/backups"
     ;;
   backup)
     say "Backing up the database…"
@@ -110,7 +126,8 @@ case "${1:-help}" in
 GalleryKit server commands (run in this folder):
   ./gk status                 Version, address and container state
   ./gk doctor                 Check database, storage, jobs, payments and email
-  ./gk backup                 Save a database backup in ./backups
+  ./gk backup                 Save a database backup in ./backups (keeps the newest 14)
+  ./gk install-backup-schedule  Back up automatically every night at 03:30
   ./gk restore <file>         Replace the database with a backup
   ./gk upgrade <version>      Back up, update, migrate; rolls back automatically if unhealthy
   ./gk rollback               Return to the version before the last upgrade

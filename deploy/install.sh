@@ -85,6 +85,8 @@ docker compose pull
 docker compose up -d
 
 ./gk wait-healthy || fail "GalleryKit didn't become healthy. Check: ./gk logs web"
+mkdir -p backups
+./gk install-backup-schedule || echo "Couldn't schedule nightly backups; run ./gk install-backup-schedule later."
 
 DOMAIN="$(grep '^APP_DOMAIN=' .env | cut -d= -f2-)"
 SECRET="$(grep '^GALLERYKIT_BOOTSTRAP_SECRET=' .env | cut -d= -f2-)"
@@ -96,6 +98,9 @@ cat <<MSG
   2. Open https://$DOMAIN/setup and create the owner account with this one-time secret:
 
        $SECRET
+
+  Database backups run every night at 03:30 into $(pwd)/backups (newest 14 kept).
+  Photos live in your bucket: turn on bucket replication or versioning for those.
 
   Day-to-day: ./gk status · ./gk backup · ./gk upgrade <version> · ./gk help
 MSG

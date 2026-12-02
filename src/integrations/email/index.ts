@@ -63,6 +63,15 @@ export function renderTemplate(
           { label: "See their picks", url: d("url") },
         ),
       };
+    case "sale_made":
+      return {
+        subject: `You made a sale: ${d("total")} from ${d("galleryTitle")}`,
+        text: `${d("buyer")} bought ${d("items")} from "${d("galleryTitle")}" for ${d("total")} (order ${d("number")}).\n\nSee your orders: ${d("url")}`,
+        html: wrap(
+          `<p><strong>${esc(d("buyer"))}</strong> bought ${esc(d("items"))} from <strong>${esc(d("galleryTitle"))}</strong> for <strong>${esc(d("total"))}</strong>.</p><p>Order ${esc(d("number"))}. The download was delivered automatically.</p>`,
+          { label: "See your orders", url: d("url") },
+        ),
+      };
     case "order_receipt":
       return {
         subject: `Your download from ${studioName}`,

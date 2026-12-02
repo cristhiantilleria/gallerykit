@@ -302,13 +302,22 @@ export async function handleStripeWebhook(
   return result;
 }
 
+type Fulfilled = {
+  orderId: string;
+  number: string;
+  buyer: string | null;
+  total: string;
+  galleryId: string;
+  items: string[];
+};
+
 /** Marks an order paid and issues its download grant in one transaction. Idempotent. */
 export async function fulfillOrder(
   checkoutSessionId: string,
   paymentIntentId: string | null,
   email: string | null,
 ) {
-  let receipt: { to: string; number: string; orderId: string } | null = null;
+  let done: Fulfilled | null = null;
   await db().transaction(async (tx) => {
     await tx.execute(
       sql`select id from ${t.orders} where stripe_checkout_session_id = ${checkoutSessionId} for update`,
@@ -345,22 +354,58 @@ export async function fulfillOrder(
         customerEmail: order.customerEmail ?? email,
       })
       .where(eq(t.orders.id, order.id));
-    const to = order.customerEmail ?? email;
-    if (to) receipt = { to, number: order.number, orderId: order.id };
+    done = {
+      orderId: order.id,
+      number: order.number,
+      buyer: order.customerEmail ?? email,
+      total: formatMoney(order.totalMinor, order.currency),
+      galleryId: order.galleryId,
+      items: items.map((i) => i.productSnapshot.name),
+    };
   });
-  if (receipt) {
-    const r = receipt as { to: string; number: string; orderId: string };
+  // Assigned inside the transaction callback, which TypeScript can't follow.
+  const d = done as Fulfilled | null;
+  if (!d) return;
+  await audit(system, "order.fulfilled", { kind: "order", id: d.orderId });
+  if (d.buyer) {
     await enqueue(
       "email.send",
       {
         template: "order_receipt",
-        to: r.to,
-        data: { number: r.number, url: `${env().APP_URL}/o/${orderAccessToken(r.orderId)}` },
+        to: d.buyer,
+        data: { number: d.number, url: `${env().APP_URL}/o/${orderAccessToken(d.orderId)}` },
       },
-      { idempotencyKey: `receipt:${r.orderId}` },
+      { idempotencyKey: `receipt:${d.orderId}` },
     );
-    await audit(system, "order.fulfilled", { kind: "order", id: r.orderId });
   }
+  // Tell the photographer they made a sale.
+  const settings = await getSettings();
+  if (settings.contactEmail) {
+    const gallery = await getGallery(d.galleryId).catch(() => null);
+    await enqueue(
+      "email.send",
+      {
+        template: "sale_made",
+        to: settings.contactEmail,
+        data: {
+          number: d.number,
+          total: d.total,
+          buyer: d.buyer ?? "A client",
+          items: d.items.join(", "),
+          galleryTitle: gallery?.title ?? "your gallery",
+          url: `${env().APP_URL}/admin/orders`,
+        },
+      },
+      { idempotencyKey: `sale-notice:${d.orderId}` },
+    );
+  }
+}
+
+export function formatMoney(minor: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency.toUpperCase(),
+  }).format(minor / 100);
 }
 
 /**
