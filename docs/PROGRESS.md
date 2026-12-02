@@ -2,6 +2,22 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-12-01 — Ready to sell
+
+- Sale notification email to the photographer and nightly backups (`gk install-backup-schedule`,
+  keeps 14); unit test covers the sale email.
+- Sales site in `site/` for gallerykit.pics: walkthrough with real screenshots, Site $149 / Agency
+  $499, FAQ with 14-day refund, privacy, license page generated from LICENSE.md. Buy buttons read
+  Stripe payment links from `site/config.js` and fall back to email. Checked at desktop and phone
+  widths (no sideways scroll).
+- Buyer guide `docs/GETTING_STARTED.md` (shipped in the deploy bundle); installer asks for GitHub
+  access when the image pull is refused; `scripts/grant-access.sh` adds/removes buyers on the
+  organisation's `customers` team.
+- Open: repo transfer to a GitHub organisation, live payment links and Pages deploy (owner);
+  release 1.0.1 from the organisation afterwards so images live there; the installer's new
+  GitHub prompt is **unverified** until that release's install test (CI passes the token, so the
+  prompt path itself needs a manual run).
+
 ## 2026-11-29 — GalleryKit 1.0.0 released
 
 - **v1.0.0** published (private): images `ghcr.io/cristhiantilleria/gallerykit:1.0.0` and `:latest`
