@@ -2,6 +2,19 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-12-01 — Sales site redesign
+
+- gallerykit.pics rebuilt as "issue one of a photography magazine": full-bleed cover photograph
+  with the cobalt GalleryKit masthead, a cover-price box ("No subscription. Pay once.") as the
+  primary Buy, founding Agency price $299 for the first five (config: `founding`, `agencyFounding`
+  link), a real table of contents, a photographic opener, Fig. plates of the product, a cobalt price
+  spread, letters (FAQ) and a back cover. Archivo + Source Serif 4, self-hosted.
+- Photography: three Unsplash photographs (Unsplash License), credited on the page and in the
+  colophon, provenance sidecars in `site/img/*.json`. Design system: docs/SITE_DESIGN.md.
+- Checked at 1440, 1280 and 390 wide (no sideways scroll); design detector clean; two independent
+  design reviews. Open: product screenshots still show generated demo photos (needs real photos in
+  the demo gallery).
+
 ## 2026-12-01 — Ready to sell
 
 - Sale notification email to the photographer and nightly backups (`gk install-backup-schedule`,

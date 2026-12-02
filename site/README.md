@@ -2,8 +2,14 @@
 
 The static sales site. No build step, no tracking, no external requests.
 
-- `config.js`: paste the Stripe payment link URLs here. Until they're set, the Buy buttons open
-  an email to support.
+- `config.js`: paste the Stripe payment link URLs here (`site`, `agency`, and `agencyFounding` for
+  the $299 founding price). Set `founding: false` once five founding licenses are sold; the page
+  then shows $499. Until a link is set, Buy buttons jump to the price section or open an email.
+- Photographs `img/photo-*.webp` are from Unsplash (Unsplash License): cover by Seljan Salim,
+  client opener by Fotógrafo Samuel Cruz, back cover by Foto Pettine. Each has a `.json` provenance
+  sidecar with the source URL; credits appear on the page and in the colophon. Keep credits when
+  replacing them.
+- Product screenshots `img/admin-*.webp` and `img/client-*.webp` come from the demo data (see below).
 - `license.html` is generated from `LICENSE.md`: run `node scripts/build-site.mjs` after changing
   the license.
 - `img/` screenshots come from the demo data: `pnpm db:seed-demo`, start the app, then

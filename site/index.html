@@ -6,284 +6,368 @@
     <title>GalleryKit — client galleries your photographers own</title>
     <meta
       name="description"
-      content="Self-hosted client galleries, proofing and photo sales for photographers. Install it for your clients once, with no monthly per-client fees."
+      content="Self-hosted client galleries, proofing and download sales for photographers, on their own domain. Pay once. No subscription."
     />
-    <meta property="og:title" content="GalleryKit — client galleries your photographers own" />
+    <meta property="og:title" content="GalleryKit — client galleries, paid for once" />
     <meta
       property="og:description"
-      content="Self-hosted client galleries, proofing and photo sales. One-time license. Install in about 15 minutes."
+      content="Client galleries, proofing and download sales on the photographer's own domain. Install in about 15 minutes. No subscription."
     />
     <meta property="og:image" content="https://gallerykit.pics/img/client-cover.webp" />
     <meta property="og:url" content="https://gallerykit.pics/" />
+    <meta name="theme-color" content="#ffffff" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1a18'/%3E%3Crect x='8' y='9' width='16' height='14' rx='1.5' fill='none' stroke='%23fafaf8' stroke-width='2'/%3E%3Cpath d='M9 21l5-5 4 4 2-2 4 3' fill='none' stroke='%23fafaf8' stroke-width='2'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f3dff'/%3E%3Cpath d='M9 8h14v16H9z' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E"
     />
     <link
       rel="preload"
-      href="fonts/newsreader-latin-opsz-normal.woff2"
+      href="fonts/archivo-latin-wdth-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <link
       rel="preload"
-      href="fonts/inter-latin-wght-normal.woff2"
+      href="fonts/source-serif-4-latin-opsz-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
+    <link rel="preload" href="img/photo-cover.webp" as="image" />
     <link rel="stylesheet" href="styles.css" />
     <script src="config.js"></script>
   </head>
   <body>
-    <header class="top">
-      <div class="wrap top-row">
-        <a class="brand" href="#">GalleryKit</a>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="issue">
+      <div class="issue-row">
+        <p class="issue-line">Issue 01 · December 2026 · Client galleries</p>
         <nav aria-label="Main">
-          <a href="#how">How it works</a>
-          <a href="#agencies">For agencies</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
+          <a href="#client">The client</a>
+          <a href="#photographer">The photographer</a>
+          <a href="#install">The install</a>
+          <a href="#price">Price</a>
+          <a href="#letters">Letters</a>
         </nav>
-        <a class="btn btn-small" href="#pricing">Buy</a>
+        <a class="buy-link" href="#price">Buy</a>
       </div>
     </header>
 
-    <main>
-      <section class="hero wrap">
-        <p class="eyebrow">For web designers and agencies who build sites for photographers</p>
-        <h1>Client galleries your photographers <em>own</em>.</h1>
-        <p class="lede">
-          GalleryKit is self-hosted software for delivering photos, letting clients pick favourites
-          and selling downloads. Install it on your client's own domain in about 15 minutes. Pay
-          once instead of a monthly gallery subscription.
-        </p>
-        <div class="cta-row">
-          <a class="btn" href="#pricing">See pricing</a>
-          <a class="btn btn-quiet" href="#how">See how it works</a>
+    <main id="main">
+      <section class="cover" aria-labelledby="cover-title">
+        <img
+          class="cover-img"
+          src="img/photo-cover.webp"
+          width="1800"
+          height="2700"
+          alt=""
+          fetchpriority="high"
+        />
+        <p class="masthead" aria-hidden="true">GalleryKit</p>
+        <div class="cover-lines">
+          <h1 id="cover-title">
+            <span class="sr">GalleryKit: </span>Client galleries your photographers own.
+          </h1>
+          <ul class="cover-sub">
+            <li><b>$0</b> a month to us</li>
+            <li><b>15</b> minutes to install</li>
+            <li><b>0%</b> commission on their sales</li>
+          </ul>
         </div>
-        <figure class="shot shot-hero">
+        <aside class="price-box" aria-label="Price">
+          <p class="price-box-head">No subscription. Pay once.</p>
+          <dl class="price-box-list">
+            <div>
+              <dt>Agency, founding price</dt>
+              <dd>
+                <s data-founding-note>$499</s> <strong data-price="agencyFounding">$299</strong>
+              </dd>
+            </div>
+            <div>
+              <dt>Single site</dt>
+              <dd><strong data-price="site">$149</strong></dd>
+            </div>
+          </dl>
+          <a class="btn btn-spot" data-buy="agency" href="#price">Buy the Agency License</a>
+          <svg
+            class="barcode"
+            viewBox="0 0 120 28"
+            aria-hidden="true"
+            focusable="false"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 0h2v28H0zM4 0h1v28H4zM7 0h3v28H7zM12 0h1v28h-1zM15 0h2v28h-2zM19 0h1v28h-1zM22 0h3v28h-3zM27 0h1v28h-1zM30 0h2v28h-2zM34 0h1v28h-1zM36 0h3v28h-3zM41 0h2v28h-2zM45 0h1v28h-1zM48 0h1v28h-1zM51 0h3v28h-3zM56 0h1v28h-1zM59 0h2v28h-2zM63 0h1v28h-1zM66 0h3v28h-3zM71 0h1v28h-1zM73 0h2v28h-2zM77 0h1v28h-1zM80 0h3v28h-3zM85 0h1v28h-1zM88 0h2v28h-2zM92 0h1v28h-1zM95 0h3v28h-3zM100 0h1v28h-1zM103 0h2v28h-2zM107 0h1v28h-1zM110 0h3v28h-3zM115 0h1v28h-1zM118 0h2v28h-2z"
+            />
+          </svg>
+        </aside>
+        <p class="credit">Cover photograph: Seljan Salim / Unsplash</p>
+      </section>
+
+      <section class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title" class="contents-title">In this issue</h2>
+        <ol class="contents-list">
+          <li>
+            <a href="#client">
+              <span class="c-head">One link. A heart. Done.</span>
+              <span class="c-dek"
+                >What the client sees: a private link and a heart on every photo they love.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a href="#photographer">
+              <span class="c-head">The picks arrive as a Lightroom filter.</span>
+              <span class="c-dek"
+                >What the photographer gets: picks, comments, and sales into their own Stripe.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a href="#install">
+              <span class="c-head">Built to be installed for clients.</span>
+              <span class="c-dek"
+                >One command on a small server, for one studio or every client you have.</span
+              >
+            </a>
+          </li>
+          <li>
+            <a href="#price">
+              <span class="c-head">No subscription.</span>
+              <span class="c-dek">The price, paid once. Then $0 a month to us.</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+
+      <article id="client" class="feature" aria-labelledby="client-title">
+        <figure class="opener">
           <img
-            src="img/client-cover.webp"
+            src="img/photo-client.webp"
+            width="2400"
+            height="1602"
+            loading="lazy"
+            alt="A wedding guest photographs the bride and groom; the photo on her phone screen is in sharp focus"
+          />
+          <figcaption class="credit credit-flat">
+            Photograph: Fotógrafo Samuel Cruz / Unsplash
+          </figcaption>
+        </figure>
+        <header class="feature-head">
+          <h2 id="client-title" class="headline">One link.<br />A heart.<br />Done.</h2>
+          <p class="dek">
+            Clients don't make accounts or learn anything. They open a private link, tap the heart
+            on the photos they love, and press <em>Send my picks</em>. On a phone it feels the same.
+          </p>
+        </header>
+
+        <figure class="plate plate-wide">
+          <img
+            src="img/client-grid.webp"
             width="1440"
             height="900"
-            alt="A client gallery cover page titled Maya and Theo with a large photo and a View gallery button"
+            loading="lazy"
+            alt="A client gallery titled Maya and Theo, with a heart on each photo and a counter showing 3 picked"
           />
+          <figcaption>
+            <b>Fig. 1</b> Maya's gallery on a laptop. Every photo gets a heart; the counter keeps
+            score.
+          </figcaption>
         </figure>
-      </section>
 
-      <section class="band">
-        <div class="wrap facts">
-          <div><strong>One-time license</strong><span>No per-client or per-photo fees</span></div>
-          <div><strong>Their domain</strong><span>gallery.theirstudio.com</span></div>
-          <div>
-            <strong>Their data</strong><span>Their server, their bucket, their Stripe</span>
-          </div>
-          <div><strong>Nothing phones home</strong><span>No tracking, no license server</span></div>
-        </div>
-      </section>
-
-      <section id="how" class="wrap section">
-        <h2>Built for the photographer who uses it every day</h2>
-        <p class="section-lede">
-          You install it once. Your client runs their whole delivery from it without calling you.
-        </p>
-
-        <div class="step">
-          <div class="step-text">
-            <p class="step-num">1</p>
-            <h3>Upload and arrange</h3>
-            <p>
-              Drag in a shoot, split it into sets like "Getting ready" or "Ceremony", pick a cover.
-              Previews are generated automatically and full-resolution originals stay private.
+        <div class="spread">
+          <figure class="plate plate-phone">
+            <img
+              src="img/client-mobile.webp"
+              width="780"
+              height="1688"
+              loading="lazy"
+              alt="The same gallery on a phone with Show my picks and Send my picks buttons along the bottom"
+            />
+            <figcaption><b>Fig. 2</b> The same gallery on her phone.</figcaption>
+          </figure>
+          <div class="column">
+            <p class="lead">
+              The gallery looks like the photographer's work, not like software: a quiet cover, sets
+              such as
+              <em>Getting ready</em> and <em>Ceremony</em>, and photos large enough to fall for.
             </p>
+            <p>
+              A link can carry a PIN and an expiry date. Downloads turn on or off per link, at web
+              size or full resolution, single photos or the whole gallery as a ZIP. Originals never
+              sit in public: they're served through short-lived signed links from the photographer's
+              own bucket.
+            </p>
+            <figure class="plate">
+              <img
+                src="img/client-viewer.webp"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="A full-screen photo with Pick, Comment, Download and Buy for $12.00 along the bottom"
+              />
+              <figcaption>
+                <b>Fig. 3</b> Full screen: pick, comment, download, or buy this one for $12.
+              </figcaption>
+            </figure>
           </div>
-          <figure class="shot">
+        </div>
+      </article>
+
+      <article id="photographer" class="feature" aria-labelledby="photographer-title">
+        <header class="feature-head">
+          <h2 id="photographer-title" class="headline">The picks arrive as a Lightroom filter.</h2>
+          <p class="dek">
+            Upload a shoot, press Share, and see the moment Maya sends 8 picks of 40. Her picks, her
+            comments and the filenames to paste into Lightroom are on one page.
+          </p>
+        </header>
+
+        <figure class="plate plate-bleed">
+          <img
+            src="img/admin-picks.webp"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="Maya's picks: 8 picked of 40, with a box to copy the filenames for Lightroom and her comments below"
+          />
+          <figcaption>
+            <b>Fig. 4</b> 8 picked of 40. Copy the filenames, paste them into Lightroom's filter.
+          </figcaption>
+        </figure>
+
+        <div class="trio">
+          <figure class="plate">
             <img
               src="img/admin-editor.webp"
               width="1440"
               height="900"
               loading="lazy"
-              alt="The gallery editor with photo sets, upload area and cover photo"
+              alt="The gallery editor with sets, an upload area and a cover photo"
             />
+            <figcaption>
+              <b>Fig. 5</b> Drag in a shoot. Split it into sets. Pick a cover.
+            </figcaption>
           </figure>
-        </div>
-
-        <div class="step">
-          <div class="step-text">
-            <p class="step-num">2</p>
-            <h3>Share a private link</h3>
-            <p>
-              One link per client, with an optional PIN and expiry date. Clients don't create
-              accounts. Turn downloads on or off per link.
-            </p>
-          </div>
-          <figure class="shot">
+          <figure class="plate">
             <img
               src="img/admin-share.webp"
               width="1440"
               height="900"
               loading="lazy"
-              alt="The share panel with a client link for Maya, a PIN and download settings"
+              alt="The share dialog creating a private link for Maya with a PIN"
             />
+            <figcaption><b>Fig. 6</b> One Share button, plain choices.</figcaption>
           </figure>
-        </div>
-
-        <div class="step">
-          <div class="step-text">
-            <p class="step-num">3</p>
-            <h3>Clients pick their favourites</h3>
-            <p>
-              Clients tap a heart on the photos they want and send their picks when they're done. It
-              works the same on a phone.
-            </p>
-          </div>
-          <div class="shot-pair">
-            <figure class="shot">
-              <img
-                src="img/client-grid.webp"
-                width="1440"
-                height="900"
-                loading="lazy"
-                alt="A client gallery grid with heart buttons on each photo and a 3 picked counter"
-              />
-            </figure>
-            <figure class="shot shot-phone">
-              <img
-                src="img/client-mobile.webp"
-                width="780"
-                height="1688"
-                loading="lazy"
-                alt="The same gallery on a phone with Show my picks and Send my picks buttons"
-              />
-            </figure>
-          </div>
-        </div>
-
-        <div class="step">
-          <div class="step-text">
-            <p class="step-num">4</p>
-            <h3>Get the picks straight into Lightroom</h3>
-            <p>
-              The photographer sees each client's picks and comments in one place, then copies the
-              filenames into Lightroom's filter to find them instantly.
-            </p>
-          </div>
-          <figure class="shot">
+          <figure class="plate">
             <img
-              src="img/admin-picks.webp"
+              src="img/admin-watermark.webp"
               width="1440"
               height="900"
               loading="lazy"
-              alt="A picks page showing 8 picked photos of 40, a Copy filenames for Lightroom box and client comments"
+              alt="Watermark settings with a live preview"
             />
+            <figcaption><b>Fig. 7</b> Watermarked previews; paid downloads stay clean.</figcaption>
           </figure>
         </div>
 
-        <div class="step">
-          <div class="step-text">
-            <p class="step-num">5</p>
-            <h3>Sell downloads, optionally</h3>
-            <p>
-              Set a price per photo or for the whole gallery. Payments go through the photographer's
-              own Stripe account, and buyers download their files straight after checkout. Watermark
-              previews if you like.
-            </p>
-          </div>
-          <figure class="shot">
-            <img
-              src="img/client-viewer.webp"
-              width="1440"
-              height="900"
-              loading="lazy"
-              alt="A full-screen photo with Pick, Comment, Download and Buy for $12.00 buttons"
-            />
-          </figure>
+        <div class="sell">
+          <h3 class="subhead">Selling, if they want it</h3>
+          <p>
+            A price per photo or for the whole gallery. Checkout runs on the photographer's own
+            Stripe account, so the money goes straight to them; GalleryKit takes no commission, and
+            the photographer gets an email for every sale.
+          </p>
+        </div>
+      </article>
+
+      <section class="brandsec" aria-labelledby="brand-title">
+        <figure class="plate brand-plate">
+          <img
+            src="img/client-cover.webp"
+            width="1440"
+            height="900"
+            loading="lazy"
+            alt="The cover of Maya and Theo's gallery under the Lumen Studio name, with a link back to the studio's website"
+          />
+          <figcaption>
+            <b>Fig. 8</b> Maya's gallery opens on Lumen Studio's name and links back to its website.
+          </figcaption>
+        </figure>
+        <div class="brand-copy">
+          <h2 id="brand-title" class="headline headline-sm">Their name on every page. Not ours.</h2>
+          <p>
+            Logo, colours, typefaces and a link back to their website, in a light or a dark theme,
+            at
+            <span class="nowrap">gallery.theirstudio.com</span>. There is no “Powered by” badge.
+          </p>
         </div>
       </section>
 
-      <section class="band band-dark">
-        <div class="wrap split">
-          <div>
-            <h2>Looks like their brand, not ours</h2>
-            <p>
-              Their logo, their colours and a link back to their website, with a light or a dark
-              theme. No "Powered by" badge.
-            </p>
-          </div>
-          <figure class="shot">
-            <img
-              src="img/public-darkroom.webp"
-              width="1440"
-              height="900"
-              loading="lazy"
-              alt="A public gallery in a dark theme"
-            />
+      <article id="install" class="feature" aria-labelledby="install-title">
+        <header class="feature-head">
+          <h2 id="install-title" class="headline">Built to be installed for clients.</h2>
+          <p class="dek">
+            One Agency License covers every client site you build. Charge for setup and a care plan,
+            and keep the margin instead of passing on a monthly gallery bill.
+          </p>
+        </header>
+
+        <div class="install-grid">
+          <figure class="terminal" aria-label="Server commands">
+            <pre><code><span class="t-dim"># on a fresh Ubuntu server</span>
+sudo ./install.sh
+<span class="t-dim">✓ domain, bucket, secrets, HTTPS
+✓ nightly backups scheduled
+✓ GalleryKit is running</span>
+
+./gk doctor   <span class="t-dim"># storage, email, payments</span>
+./gk upgrade 1.1.0
+<span class="t-dim">✓ backs up first; rolls back on its own
+  if the new version isn't healthy</span>
+
+./fleet.sh "upgrade 1.1.0"   <span class="t-dim"># every client</span></code></pre>
           </figure>
-        </div>
-      </section>
 
-      <section id="agencies" class="wrap section">
-        <h2>Made to install for clients</h2>
-        <p class="section-lede">
-          One Agency License covers every client site you build. Charge for setup and a care plan
-          and keep the margin, instead of passing on a monthly gallery bill.
-        </p>
-        <div class="grid3">
-          <div class="card">
-            <h3>One-command install</h3>
-            <p>
-              Run the installer on a fresh Ubuntu server. It asks for the domain and bucket, makes
-              every secret, sets up HTTPS and nightly backups, and checks that everything works.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Safe upgrades</h3>
-            <p>
-              <code>./gk upgrade</code> backs up first and rolls back on its own if the new version
-              isn't healthy. Upgrade every client at once with <code>fleet.sh</code>.
-            </p>
-          </div>
-          <div class="card">
-            <h3>A built-in health check</h3>
-            <p>
-              <code>./gk doctor</code> checks the storage, database, email and payments, and says in
-              plain words what to fix. The dashboard shows a green "All good" when it's fine.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Help without their password</h3>
-            <p>
-              The photographer invites you as an assistant. Two-step sign-in and recovery codes are
-              built in.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Clean handover</h3>
-            <p>
-              The bucket, Stripe account and domain are already the client's. If they take it
-              in-house, they keep running their installation.
-            </p>
-          </div>
-          <div class="card">
-            <h3>Full source code</h3>
-            <p>
-              TypeScript, Next.js, PostgreSQL, any S3-compatible storage. Read it, extend it, run it
-              anywhere Docker or Node.js runs.
-            </p>
-          </div>
+          <dl class="facts">
+            <div>
+              <dt>Help without their password</dt>
+              <dd>
+                The photographer invites you as an assistant. Two-step sign-in and recovery codes
+                built in.
+              </dd>
+            </div>
+            <div>
+              <dt>Clean handover</dt>
+              <dd>
+                Bucket, Stripe account and domain are already the client's. They can keep running it
+                in-house.
+              </dd>
+            </div>
+            <div>
+              <dt>Full source code</dt>
+              <dd>
+                TypeScript, Next.js, PostgreSQL and any S3-compatible storage. Read it, extend it.
+              </dd>
+            </div>
+            <div>
+              <dt>iPhone photos</dt>
+              <dd>JPEG, PNG and WebP everywhere; HEIC converts while uploading in Safari.</dd>
+            </div>
+          </dl>
         </div>
 
-        <h3 class="sub">What each client site costs to run</h3>
+        <h3 class="subhead">What a client site costs to run</h3>
         <table class="costs">
           <tbody>
             <tr>
-              <th scope="row">A small server (2 vCPU, 4 GB)</th>
+              <th scope="row">A small server, 2 vCPU / 4 GB</th>
               <td>about $5–15 a month</td>
             </tr>
             <tr>
-              <th scope="row">Photo storage (Cloudflare R2 recommended)</th>
+              <th scope="row">Photo storage on Cloudflare R2</th>
               <td>about $1.50 a month per 100 GB, no download fees</td>
             </tr>
             <tr>
@@ -292,140 +376,161 @@
             </tr>
             <tr>
               <th scope="row">Stripe and email</th>
-              <td>optional; Stripe's usual card fees only</td>
+              <td>optional; Stripe's usual card fees</td>
+            </tr>
+            <tr class="costs-us">
+              <th scope="row">GalleryKit, every month after you buy</th>
+              <td>$0</td>
             </tr>
           </tbody>
         </table>
-      </section>
+      </article>
 
-      <section id="pricing" class="band">
-        <div class="wrap section">
-          <h2>Pay once</h2>
-          <p class="section-lede">
-            Both licenses include the full source, every feature and 12 months of updates.
+      <section id="price" class="price" aria-labelledby="price-title">
+        <div class="price-inner">
+          <h2 id="price-title" class="price-title">No subscription.</h2>
+          <p class="price-dek">
+            Pay once. Every feature, the full source code and 12 months of updates. After that it
+            keeps working forever; renewing updates is optional, at half price.
           </p>
-          <div class="plans">
-            <div class="plan">
-              <h3>Site License</h3>
-              <p class="plan-for">For one photographer or studio</p>
-              <p class="price">
-                <span class="amount" data-price="site">$149</span>
-                <span class="once">one time</span>
+
+          <div class="editions">
+            <section class="edition edition-lead" aria-labelledby="ed-agency">
+              <h3 id="ed-agency" class="edition-name">Agency License</h3>
+              <p class="edition-for">For designers and agencies with photographer clients</p>
+              <p class="edition-price">
+                <s data-founding-note>$499</s>
+                <span data-price="agencyFounding">$299</span>
               </p>
-              <ul>
-                <li>1 production installation</li>
-                <li>Staging and development copies included</li>
-                <li>12 months of updates</li>
-                <li>Email support</li>
-              </ul>
-              <a class="btn btn-block" data-buy="site" href="#">Buy Site License</a>
-            </div>
-            <div class="plan plan-featured">
-              <p class="tag">For agencies</p>
-              <h3>Agency License</h3>
-              <p class="plan-for">For designers and agencies with photographer clients</p>
-              <p class="price">
-                <span class="amount" data-price="agency">$499</span>
-                <span class="once">one time</span>
+              <p class="founding" data-founding-note>
+                Founding price for the first five agencies, in exchange for your feedback after the
+                first client install and, if you're happy, a short testimonial.
               </p>
-              <ul>
+              <ul class="edition-list">
                 <li><strong>Unlimited</strong> client installations</li>
                 <li>Hand a client their own copy at any time</li>
                 <li>12 months of updates for every site</li>
                 <li>Priority email support</li>
               </ul>
-              <a class="btn btn-block" data-buy="agency" href="#">Buy Agency License</a>
-            </div>
+              <a class="btn btn-paper" data-buy="agency" href="#">Buy the Agency License</a>
+            </section>
+
+            <section class="edition" aria-labelledby="ed-site">
+              <h3 id="ed-site" class="edition-name">Site License</h3>
+              <p class="edition-for">For one photographer or studio</p>
+              <p class="edition-price"><span data-price="site">$149</span></p>
+              <ul class="edition-list">
+                <li>1 production installation</li>
+                <li>Staging and development copies included</li>
+                <li>12 months of updates</li>
+                <li>Email support</li>
+              </ul>
+              <a class="btn btn-outline-paper" data-buy="site" href="#">Buy the Site License</a>
+            </section>
           </div>
-          <p class="fine">
-            Prices in US dollars. After 12 months the software keeps working forever; renewing
-            updates is optional, at half the current price. Read the
-            <a href="license.html">license</a>.
+
+          <p class="price-fine">
+            US dollars. 14-day refund, no questions. Access arrives within one business day: an
+            invitation to the private GitHub repository and the install guide.
+            <a href="license.html">Read the license</a>.
           </p>
         </div>
       </section>
 
-      <section id="faq" class="wrap section narrow">
-        <h2>Questions</h2>
-        <details>
-          <summary>What happens after I buy?</summary>
-          <p>
-            Within one business day you get an email with access to the private GitHub repository
-            and the server images, plus a step-by-step install guide. Checkout asks for your GitHub
-            username so we can give you access.
-          </p>
-        </details>
-        <details>
-          <summary>Do I need to be a developer?</summary>
-          <p>
-            You need to be comfortable copying a few commands into a server over SSH. If you've set
-            up a WordPress site on a VPS, you can do this. The installer does the rest.
-          </p>
-        </details>
-        <details>
-          <summary>Where are the photos stored?</summary>
-          <p>
-            In an S3-compatible bucket that you or your client own: Cloudflare R2, Backblaze B2, AWS
-            S3 or Wasabi. Originals are private and served through short-lived signed links.
-          </p>
-        </details>
-        <details>
-          <summary>Does it work with iPhone photos?</summary>
-          <p>
-            Yes. JPEG, PNG and WebP work everywhere. iPhone HEIC files are converted to JPEG while
-            uploading in Safari; in other browsers, export them as JPEG first.
-          </p>
-        </details>
-        <details>
-          <summary>Can clients buy prints?</summary>
-          <p>
-            Not yet. Version 1 sells digital downloads, single photos or the whole gallery. Print
-            orders are on the roadmap.
-          </p>
-        </details>
-        <details>
-          <summary>Does it replace my client's website?</summary>
-          <p>
-            No. It runs beside their website on a subdomain such as gallery.theirstudio.com. Add a
-            "Client galleries" link to their menu.
-          </p>
-        </details>
-        <details>
-          <summary>Is there a monthly fee?</summary>
-          <p>
-            Not to us. Your client pays their own hosting and storage (usually under $20 a month).
-            Updates after the first year are optional.
-          </p>
-        </details>
-        <details>
-          <summary>What's your refund policy?</summary>
-          <p>
-            If GalleryKit doesn't work for you, email us within 14 days of purchase for a full
-            refund.
-          </p>
-        </details>
-        <details>
-          <summary>Do you collect any data from installations?</summary>
-          <p>
-            No. GalleryKit has no analytics, no license checks and never contacts our servers. This
-            site doesn't use cookies or tracking either. See our
-            <a href="privacy.html">privacy notice</a>.
-          </p>
-        </details>
+      <section id="letters" class="letters" aria-labelledby="letters-title">
+        <h2 id="letters-title" class="headline headline-sm">Letters</h2>
+        <div class="letters-cols">
+          <div class="letter">
+            <h3>What happens after I buy?</h3>
+            <p>
+              Within one business day you get an email with access to the private GitHub repository
+              and server images, plus a step-by-step install guide. Checkout asks for your GitHub
+              username.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>Do I need to be a developer?</h3>
+            <p>
+              You need to be comfortable pasting a few commands into a server over SSH. If you've
+              set up WordPress on a VPS, you can do this. The installer does the rest.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>Where are the photos stored?</h3>
+            <p>
+              In a bucket you or your client own: Cloudflare R2, Backblaze B2, AWS S3 or Wasabi.
+              Originals stay private and are served through short-lived signed links.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>Does it replace my client's website?</h3>
+            <p>
+              No. It runs beside it on a subdomain such as gallery.theirstudio.com. Add a "Client
+              galleries" link to their menu.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>Can clients buy prints?</h3>
+            <p>
+              Not yet. Version 1 sells digital downloads, single photos or whole galleries. Prints
+              are on the roadmap.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>Is there a monthly fee?</h3>
+            <p>
+              Not to us. Your client pays their own server and storage, usually under $20 a month.
+              Updates after the first year are optional.
+            </p>
+          </div>
+          <div class="letter">
+            <h3>What if it doesn't work for me?</h3>
+            <p>Email us within 14 days of buying for a full refund.</p>
+          </div>
+          <div class="letter">
+            <h3>Do you collect data from installations?</h3>
+            <p>
+              No. No analytics, no license checks, no calls to our servers. This site has no cookies
+              or tracking either: <a href="privacy.html">privacy notice</a>.
+            </p>
+          </div>
+        </div>
       </section>
 
-      <section class="wrap section closing">
-        <h2>Questions before you buy?</h2>
-        <p>Email us and a person will reply, usually the same day.</p>
-        <a class="btn" href="mailto:support@gallerykit.pics?subject=GalleryKit%20question"
-          >support@gallerykit.pics</a
-        >
+      <section class="back" aria-labelledby="back-title">
+        <img
+          class="back-img"
+          src="img/photo-back.webp"
+          width="2400"
+          height="1600"
+          loading="lazy"
+          alt=""
+        />
+        <div class="back-copy">
+          <h2 id="back-title" class="back-title">Pay once.<br />Own it.</h2>
+          <p class="back-note">
+            A person reads every email at support@gallerykit.pics, usually the same day.
+          </p>
+          <div class="back-actions">
+            <a class="btn btn-spot" data-buy="agency" href="#price">Buy the Agency License</a>
+            <a
+              class="btn btn-ghost"
+              href="mailto:support@gallerykit.pics?subject=GalleryKit%20question"
+              >Ask a question first</a
+            >
+          </div>
+        </div>
+        <p class="credit credit-back">Back cover photograph: Foto Pettine / Unsplash</p>
       </section>
     </main>
 
-    <footer class="foot">
-      <div class="wrap foot-row">
-        <span>© 2026 GalleryKit</span>
+    <footer class="colophon">
+      <div class="colophon-row">
+        <p>
+          <b>Colophon.</b> Set in Archivo and Source Serif 4. Photographs by Seljan Salim (cover),
+          Fotógrafo Samuel Cruz and Foto Pettine (back cover), all on Unsplash. Screens are
+          GalleryKit 1.0 with demo content. © 2026 GalleryKit.
+        </p>
         <nav aria-label="Footer">
           <a href="license.html">License</a>
           <a href="privacy.html">Privacy</a>
@@ -435,25 +540,41 @@
     </footer>
 
     <script>
-      // Buy buttons go to the Stripe payment links in config.js. Until those are set, they open an
-      // email so no sale is lost.
+      // Buy buttons go to the Stripe payment links in config.js. Until a link is set, cover buttons
+      // jump to the price spread and the price-spread buttons open an email.
       (function () {
         var cfg = window.GALLERYKIT_SITE || {};
+        var links = cfg.paymentLinks || {};
+        var founding = cfg.founding !== false;
         var names = { site: "Site License", agency: "Agency License" };
-        document.querySelectorAll("[data-buy]").forEach(function (a) {
-          var key = a.getAttribute("data-buy");
-          var link = cfg.paymentLinks && cfg.paymentLinks[key];
-          a.href = link
-            ? link
-            : "mailto:support@gallerykit.pics?subject=" +
-              encodeURIComponent("I'd like to buy the GalleryKit " + names[key]);
-        });
+        if (!founding) {
+          document.querySelectorAll("[data-founding-note]").forEach(function (n) {
+            n.hidden = true;
+          });
+          document.querySelectorAll('[data-price="agencyFounding"]').forEach(function (n) {
+            n.setAttribute("data-price", "agency");
+            n.textContent = "$499";
+          });
+          document.querySelectorAll(".price-box dt").forEach(function (dt) {
+            if (dt.textContent.indexOf("founding") > -1) dt.textContent = "Agency";
+          });
+        }
         if (cfg.prices) {
           document.querySelectorAll("[data-price]").forEach(function (el) {
             var p = cfg.prices[el.getAttribute("data-price")];
             if (p) el.textContent = p;
           });
         }
+        document.querySelectorAll("[data-buy]").forEach(function (a) {
+          var key = a.getAttribute("data-buy");
+          var link =
+            key === "agency" && founding ? links.agencyFounding || links.agency : links[key];
+          if (link) a.href = link;
+          else if (a.getAttribute("href") === "#")
+            a.href =
+              "mailto:support@gallerykit.pics?subject=" +
+              encodeURIComponent("I'd like to buy the GalleryKit " + names[key]);
+        });
       })();
     </script>
   </body>
