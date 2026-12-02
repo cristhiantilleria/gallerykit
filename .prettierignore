@@ -8,3 +8,5 @@ test-results
 coverage
 next-env.d.ts
 .next-e2e
+site/license.html
+.impeccable/

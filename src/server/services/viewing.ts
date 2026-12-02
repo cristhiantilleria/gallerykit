@@ -99,7 +99,6 @@ export async function viewGallery(actor: Actor, slug: string) {
           ),
         )
     : [];
-  const total = photos.length;
   return {
     gallery: {
       id: gallery.id,

@@ -12,3 +12,5 @@ test-results/
 next-env.d.ts
 .next-e2e/
 .next-e2e/
+
+.impeccable/
