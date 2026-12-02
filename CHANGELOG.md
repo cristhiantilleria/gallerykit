@@ -2,6 +2,17 @@
 
 All notable changes are documented here. GalleryKit follows [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- The photographer gets an email for every sale ("You made a sale"), with the amount, buyer and
+  items.
+- Nightly database backups: `install.sh` schedules `./gk backup` at 03:30 server time, keeping the
+  last 14 (`KEEP_BACKUPS`). Existing servers: run `./gk install-backup-schedule` once.
+- The installer asks for a GitHub username and token when the server images need them.
+- Getting started guide for buyers (docs/GETTING_STARTED.md).
+
 ## [1.0.0] — 2026-11-29
 
 First release. Everything below was in 1.0.0-rc.1, plus: the installer passes

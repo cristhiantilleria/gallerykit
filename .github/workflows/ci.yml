@@ -23,7 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - name: Shell scripts
-        run: shellcheck deploy/install.sh deploy/gk deploy/fleet.sh docker/entrypoint.sh
+        run: shellcheck deploy/install.sh deploy/gk deploy/fleet.sh docker/entrypoint.sh scripts/grant-access.sh
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

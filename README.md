@@ -7,7 +7,10 @@ telemetry or license server.
 GalleryKit runs beside the photographer's existing website (typically at `gallery.example.com`)
 rather than replacing it.
 
-**Status:** 0.1.0 MVP candidate — see [CHANGELOG.md](CHANGELOG.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
+**Bought GalleryKit?** Start with **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**: purchase to a
+running gallery site in about 15 minutes. Questions: support@gallerykit.pics.
+
+**Status:** 1.0 — see [CHANGELOG.md](CHANGELOG.md).
 
 ## What it does
 

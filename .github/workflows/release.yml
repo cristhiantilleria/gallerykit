@@ -66,7 +66,7 @@ jobs:
             | sed "s#ghcr.io/cristhiantilleria/gallerykit#${{ steps.meta.outputs.image }}#g" > "$d/docker-compose.yml"
           cp docker/Caddyfile "$d/docker/"
           cp deploy/install.sh deploy/gk deploy/fleet.sh .env.example LICENSE.md THIRD_PARTY_NOTICES.md CHANGELOG.md "$d/"
-          cp docs/INSTALL.md docs/OPERATIONS.md docs/AGENCY.md "$d/"
+          cp docs/GETTING_STARTED.md docs/INSTALL.md docs/OPERATIONS.md docs/AGENCY.md "$d/"
           echo "$v" > "$d/VERSION"
           tar -czf "$d.tar.gz" "$d"
       - name: Release notes from CHANGELOG.md

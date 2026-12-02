@@ -81,7 +81,20 @@ if [ -n "${GHCR_TOKEN:-}" ]; then
 fi
 
 say "Starting GalleryKit (first start downloads about 400 MB)…"
-docker compose pull
+if ! docker compose pull; then
+  # Private images: ask for GitHub access instead of failing, when someone is at the keyboard.
+  if [ ! -t 0 ] || [ -n "${GHCR_TOKEN:-}" ]; then
+    fail "Couldn't download the GalleryKit images. Check GHCR_USER and GHCR_TOKEN (a GitHub token with read:packages)."
+  fi
+  say "GalleryKit's images are private. Sign in with the GitHub account that has GalleryKit access."
+  echo "Token: github.com/settings/tokens → Generate new token (classic) → tick only read:packages."
+  GHCR_USER="${GHCR_USER:-}"
+  ask GHCR_USER "GitHub username"
+  ask GHCR_TOKEN "GitHub token (typing is hidden)" "" secret
+  printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null \
+    || fail "GitHub didn't accept that username and token."
+  docker compose pull || fail "Signed in, but the images still couldn't be downloaded. Has your GitHub invitation been accepted?"
+fi
 docker compose up -d
 
 ./gk wait-healthy || fail "GalleryKit didn't become healthy. Check: ./gk logs web"
