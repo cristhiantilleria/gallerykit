@@ -21,3 +21,10 @@ In demo mode:
 - `STORAGE_DRIVER=local` is allowed in production builds so a hosted demo needs no bucket.
 
 Reset a demo by re-creating the database and re-running the seed.
+
+## Real photographs (for screenshots)
+
+Set `DEMO_PHOTOS_DIR` to a folder with `wedding/` (18 JPEGs) and `lake/` (9 JPEGs) before seeding;
+the files are used in name order and the second gallery is titled "Lake Country, Evening". Only use
+photos you have the right to show. The sales-site screenshots use Jennifer Kalenberg's photos from
+Unsplash (Unsplash License), kept out of the repository in `.data/demo-photos/`.

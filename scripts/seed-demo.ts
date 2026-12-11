@@ -5,9 +5,15 @@
  *   pnpm db:migrate && pnpm db:seed-demo
  *
  * Then start the app with DEMO_MODE=true to make the admin read-only (docs/DEMO.md).
+ *
+ * To use real photographs instead (for screenshots), set DEMO_PHOTOS_DIR to a folder holding
+ * wedding/ (18 JPEGs) and lake/ (9 JPEGs); files are used in name order. You must have the right
+ * to use them; nothing from that folder is committed.
  */
 process.env.DEMO_MODE = "false"; // seeding writes; the running demo is read-only
 
+import fs from "node:fs/promises";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { keys, storage } from "../src/integrations/storage";
@@ -71,6 +77,17 @@ async function sampleImage(seed: number, portrait: boolean): Promise<Buffer> {
   return sharp(Buffer.from(svg)).jpeg({ quality: 88 }).withMetadata({}).toBuffer();
 }
 
+/** JPEGs from DEMO_PHOTOS_DIR/<sub>, in name order, or null to use generated images. */
+async function photoSet(sub: string, count: number): Promise<Buffer[] | null> {
+  const root = process.env.DEMO_PHOTOS_DIR;
+  if (!root) return null;
+  const dir = path.join(root, sub);
+  const files = (await fs.readdir(dir)).filter((f) => /\.jpe?g$/i.test(f)).sort();
+  if (files.length < count)
+    throw new Error(`${dir} needs at least ${count} JPEG files (found ${files.length}).`);
+  return Promise.all(files.slice(0, count).map((f) => fs.readFile(path.join(dir, f))));
+}
+
 async function addPhoto(galleryId: string, filename: string, body: Buffer, position: string) {
   const photoId = uuidv7();
   const key = keys.original(galleryId, photoId, "jpg");
@@ -129,13 +146,15 @@ async function main() {
   ];
   let pos: string | null = null;
   const weddingPhotos: string[] = [];
+  const realWedding = await photoSet("wedding", 18);
+  const realLake = await photoSet("lake", 9);
   for (let i = 0; i < 18; i++) {
     pos = generateKeyBetween(pos, null);
     weddingPhotos.push(
       await addPhoto(
         wedding.id,
         `MT_${String(4021 + i).padStart(4, "0")}.jpg`,
-        await sampleImage(i, i % 4 === 1),
+        realWedding?.[i] ?? (await sampleImage(i, i % 4 === 1)),
         pos,
       ),
     );
@@ -148,7 +167,9 @@ async function main() {
       sections[s]!,
     );
 
-  const editorial = await createGallery(owner, { title: "Coastline, Autumn" });
+  const editorial = await createGallery(owner, {
+    title: realLake ? "Lake Country, Evening" : "Coastline, Autumn",
+  });
   await updateGallery(owner, editorial.id, {
     theme: "darkroom",
     themeOptions: { layout: "grid" },
@@ -160,7 +181,12 @@ async function main() {
   pos = null;
   for (let i = 0; i < 9; i++) {
     pos = generateKeyBetween(pos, null);
-    await addPhoto(editorial.id, `COAST_${i + 1}.jpg`, await sampleImage(30 + i, i % 3 === 0), pos);
+    await addPhoto(
+      editorial.id,
+      `${realLake ? "LAKE" : "COAST"}_${i + 1}.jpg`,
+      realLake?.[i] ?? (await sampleImage(30 + i, i % 3 === 0)),
+      pos,
+    );
   }
 
   console.log("Processing sample photos…");

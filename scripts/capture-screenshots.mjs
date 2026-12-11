@@ -13,6 +13,17 @@ const shot = async (page, name) => {
   await sharp(png).webp({ quality: 80 }).toFile(`${OUT}/${name}.webp`);
 };
 const settle = (page, ms = 1500) => page.waitForTimeout(ms);
+// Scroll so the first section heading sits just below the top edge. Repeated after a pause
+// because images above it can still change the layout while they load.
+const toFirstSection = async (page) => {
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => {
+      const h = document.querySelector(".sec-title");
+      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 12);
+    });
+    await settle(page, 1200);
+  }
+};
 
 // Photographer
 const admin = await browser.newContext({
@@ -63,15 +74,14 @@ await c.goto(clientLink);
 await c.waitForURL(/\/g\//);
 await settle(c, 3000);
 await shot(c, "client-cover");
-await c.evaluate(() => document.querySelector(".sec-title")?.scrollIntoView());
-await c.evaluate(() => window.scrollBy(0, -20));
+await toFirstSection(c);
 const hearts = c.getByRole("button", { name: /to your picks/ });
 for (let i = 0; i < 3; i++)
   await hearts
     .nth(i * 2)
     .click()
     .catch(() => {});
-await settle(c, 2500);
+await toFirstSection(c);
 await shot(c, "client-grid");
 await c
   .getByRole("button", { name: /^Open / })
@@ -89,13 +99,17 @@ const phone = await browser.newContext({
 const m = await phone.newPage();
 await m.goto(clientLink);
 await settle(m, 3000);
-await m.evaluate(() => document.querySelector(".sec-title")?.scrollIntoView());
+await m.evaluate(() => {
+  for (const i of document.images) i.loading = "eager";
+});
 await settle(m, 2000);
+await toFirstSection(m);
 await shot(m, "client-mobile");
 
 const pub = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const p = await pub.newPage();
-await p.goto(`${BASE}/g/coastline-autumn`);
+// The public demo gallery (its slug follows the seed: real photos or generated ones).
+await p.goto(`${BASE}/g/${process.env.PUBLIC_GALLERY_SLUG ?? "lake-country-evening"}`);
 await settle(p, 3000);
 await shot(p, "public-darkroom");
 
