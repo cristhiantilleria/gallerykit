@@ -24,10 +24,10 @@ export async function listGalleries(actor: Actor) {
   const rows = await db()
     .select({
       gallery: t.galleries,
-      photoCount: sql<number>`(select count(*)::int from ${t.photos} p where p.gallery_id = ${t.galleries.id} and p.deleted_at is null)`,
-      readyCount: sql<number>`(select count(*)::int from ${t.photos} p where p.gallery_id = ${t.galleries.id} and p.deleted_at is null and p.status = 'ready')`,
-      shareCount: sql<number>`(select count(*)::int from ${t.shareLinks} s where s.gallery_id = ${t.galleries.id} and s.revoked_at is null)`,
-      clientCount: sql<number>`(select count(*)::int from ${t.proofingSessions} s where s.gallery_id = ${t.galleries.id} and s.revoked_at is null)`,
+      photoCount: sql<number>`(select count(*)::int from ${t.photos} p where p.gallery_id = ${t.galleries}.${sql.identifier("id")} and p.deleted_at is null)`,
+      readyCount: sql<number>`(select count(*)::int from ${t.photos} p where p.gallery_id = ${t.galleries}.${sql.identifier("id")} and p.deleted_at is null and p.status = 'ready')`,
+      shareCount: sql<number>`(select count(*)::int from ${t.shareLinks} s where s.gallery_id = ${t.galleries}.${sql.identifier("id")} and s.revoked_at is null)`,
+      clientCount: sql<number>`(select count(*)::int from ${t.proofingSessions} s where s.gallery_id = ${t.galleries}.${sql.identifier("id")} and s.revoked_at is null)`,
     })
     .from(t.galleries)
     .where(isNull(t.galleries.deletedAt))

@@ -339,8 +339,8 @@ export async function listClients(actor: Actor) {
       selectionLimit: t.proofingSessions.selectionLimit,
       galleryId: t.galleries.id,
       galleryTitle: t.galleries.title,
-      picks: sql<number>`(select count(*)::int from ${t.selections} s where s.proofing_session_id = ${t.proofingSessions.id})`,
-      comments: sql<number>`(select count(*)::int from ${t.comments} c where c.proofing_session_id = ${t.proofingSessions.id} and c.deleted_at is null)`,
+      picks: sql<number>`(select count(*)::int from ${t.selections} s where s.proofing_session_id = ${t.proofingSessions}.${sql.identifier("id")})`,
+      comments: sql<number>`(select count(*)::int from ${t.comments} c where c.proofing_session_id = ${t.proofingSessions}.${sql.identifier("id")} and c.deleted_at is null)`,
     })
     .from(t.proofingSessions)
     .innerJoin(t.galleries, eq(t.galleries.id, t.proofingSessions.galleryId))

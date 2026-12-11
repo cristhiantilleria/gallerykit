@@ -66,7 +66,7 @@ export async function listOrders(actor: Actor) {
     .select({
       order: t.orders,
       galleryTitle: t.galleries.title,
-      items: sql<number>`(select count(*)::int from ${t.orderItems} i where i.order_id = ${t.orders.id})`,
+      items: sql<number>`(select count(*)::int from ${t.orderItems} i where i.order_id = ${t.orders}.${sql.identifier("id")})`,
     })
     .from(t.orders)
     .innerJoin(t.galleries, eq(t.galleries.id, t.orders.galleryId))

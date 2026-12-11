@@ -295,7 +295,7 @@ export async function listSharing(actor: Actor, galleryId: string) {
         submittedAt: t.proofingSessions.submittedAt,
         lastUsedAt: t.proofingSessions.lastUsedAt,
         expiresAt: t.proofingSessions.expiresAt,
-        picks: sql<number>`(select count(*)::int from ${t.selections} s where s.proofing_session_id = ${t.proofingSessions.id})`,
+        picks: sql<number>`(select count(*)::int from ${t.selections} s where s.proofing_session_id = ${t.proofingSessions}.${sql.identifier("id")})`,
       })
       .from(t.proofingSessions)
       .where(and(eq(t.proofingSessions.galleryId, galleryId), isNull(t.proofingSessions.revokedAt)))
