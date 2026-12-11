@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date, phase, what changed, verification, open items.
 
+## 2026-12-10 — Real photographs in the sales-site screenshots; gallery count fix
+
+- Demo seed takes an optional `DEMO_PHOTOS_DIR` (wedding/ 18, lake/ 9). The sales-site screenshots
+  were recaptured from a demo seeded with Jennifer Kalenberg's Unsplash photos (kept out of the
+  repo in `.data/`). The demo client now has a 10-pick limit and leaves one comment.
+- Fixed: the admin gallery list showed 0 photos, links and clients (unqualified correlated
+  subqueries in Drizzle); same fix applied to client pick/comment and order item counts. New unit
+  test; 70 tests pass.
+- Design review: all findings resolved (verdict: ship for the scored fixes).
+
 ## 2026-12-01 — Sales site redesign
 
 - gallerykit.pics rebuilt as "issue one of a photography magazine": full-bleed cover photograph

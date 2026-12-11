@@ -1004,8 +1004,17 @@ p {
     padding: 0 var(--m) 10px;
     text-align: right;
   }
+  .back {
+    overflow: visible;
+    margin-bottom: 30px;
+  }
   .back .credit-back {
-    display: none; /* the colophon credits it; no room on the photo at this width */
+    /* below the photo, on white paper, where it stays readable */
+    position: absolute;
+    top: 100%;
+    right: var(--m);
+    padding: 8px 0 0;
+    color: var(--ink-2);
   }
   .contents-list a {
     grid-template-columns: 1fr;

@@ -55,7 +55,7 @@ await a.goto(`${BASE}/admin/clients`);
 // The demo client who has already picked photos.
 await a
   .getByRole("row")
-  .filter({ hasText: "of 40" })
+  .filter({ hasText: "of 10" })
   .getByRole("link", { name: "Maya" })
   .first()
   .click();
@@ -81,8 +81,12 @@ for (let i = 0; i < 3; i++)
     .nth(i * 2)
     .click()
     .catch(() => {});
+// A shorter window: the first set's heading, one full row and the picks bar, without the
+// half-empty second row a 1440x900 window would show.
+await c.setViewportSize({ width: 1440, height: 504 });
 await toFirstSection(c);
 await shot(c, "client-grid");
+await c.setViewportSize({ width: 1440, height: 900 });
 await c
   .getByRole("button", { name: /^Open / })
   .nth(2)

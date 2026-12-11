@@ -36,7 +36,7 @@ import {
   visitorFromToken,
 } from "../src/server/services/sharing";
 import { updateBranding } from "../src/server/services/studio";
-import { setFavorite } from "../src/server/services/viewing";
+import { addComment, setFavorite } from "../src/server/services/viewing";
 import { generateKeyBetween } from "fractional-indexing";
 import { uuidv7 } from "../src/server/ids";
 import { enqueue } from "../src/server/jobs/queue";
@@ -195,12 +195,13 @@ async function main() {
   const link = await createShareLink(owner, wedding.id, { label: "Guests", allowDownloads: "web" });
   const client = await createProofingSession(owner, wedding.id, {
     clientName: "Maya",
-    selectionLimit: 40,
+    selectionLimit: 10,
     downloadPolicy: "web",
   });
   const entry = await enterWithToken("proofing", client.token, "127.0.0.1");
   const maya = (await visitorFromToken(wedding.id, entry.visitorToken))!;
   for (const id of weddingPhotos.filter((_, i) => i % 3 === 0)) await setFavorite(maya, id, true);
+  await addComment(maya, weddingPhotos[2]!, "Love this one. Could it be a little warmer?");
 
   const [g] = await db().select().from(t.galleries).where(eq(t.galleries.id, editorial.id));
   console.log(`
